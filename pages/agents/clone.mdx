@@ -1,0 +1,34 @@
+---
+title: 'Clonar Agente'
+description: 'Crie uma cópia de um agente existente, incluindo configuração, tools e permissões de visibilidade.'
+---
+
+Cria um novo agente copiando a configuração do agente de origem.
+
+## Request
+
+```bash
+curl -X POST https://api.chatvolt.ai/agents/{agentId}/clone \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY"
+```
+
+O endpoint não recebe corpo. Substitua `{agentId}` pelo ID do agente que será copiado.
+
+## Resposta
+
+Retorna o agente criado, com um novo `id` e o nome `Cópia de {nome do original}`:
+
+```json
+{
+  "id": "agent_new123",
+  "name": "Atendimento (cópia)",
+  "modelName": "gpt-4o-mini",
+  "organizationId": "org_abc123"
+}
+```
+
+## Dicas
+
+- A cópia inclui as tools e os datastores vinculados ao agente de origem.
+- As permissões de visibilidade do novo agente são criadas para os membros da organização conforme as permissões atuais de cada um.
+- Para mudar o nome depois, use `PATCH /agents/{id}`.

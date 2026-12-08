@@ -1,0 +1,32 @@
+---
+title: 'Atribuições CTWA'
+description: 'Liste as origens de anúncios Click-to-WhatsApp (CTWA) que geraram contatos na organização.'
+---
+
+Retorna as origens de anúncios Click-to-WhatsApp (CTWA) distintas associadas aos contatos da organização, com o headline do anúncio.
+
+## Request
+
+```bash
+curl https://api.chatvolt.ai/contacts/ctwa-ads \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY"
+```
+
+## Resposta
+
+```json
+[
+  {
+    "source_id": "120210000000000000",
+    "headline": "Promoção de inverno"
+  }
+]
+```
+
+Os campos `source_id` e `headline` vêm em `snake_case`, como no payload da Meta.
+
+## Dicas
+
+- Use o `source_id` para cruzar com os IDs de anúncio no Meta Ads Manager.
+- Origens desconhecidas (`unknown`) são omitidas.
+- Para detalhes completos de uma atribuição, consulte o contato e sua conversa.

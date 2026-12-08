@@ -1,0 +1,107 @@
+---
+title: 'Tools do Agente'
+description: 'Gerencie as ferramentas (tools) de um agente: listar, criar, atualizar e remover tools de datastore, HTTP, formulário, captura de lead e ações internas.'
+openapi: 'GET /agents/{agentId}/tools, POST /agents/{agentId}/tools, PATCH /agents/{agentId}/tools/{toolId}, DELETE /agents/{agentId}/tools/{toolId}'
+---
+
+Tools são as capacidades que o agente pode executar: consultar um datastore, chamar uma API HTTP, preencher um formulário, capturar um lead, transferir canal, pedir atendimento humano, entre outras.
+
+## Endpoints
+
+| Método | Path | Descrição |
+|--------|------|-----------|
+| `GET` | `/agents/{agentId}/tools` | Listar tools do agente |
+| `POST` | `/agents/{agentId}/tools` | Criar tool |
+| `PATCH` | `/agents/{agentId}/tools/{toolId}` | Atualizar tool |
+| `DELETE` | `/agents/{agentId}/tools/{toolId}` | Remover tool |
+
+## Tipos de Tool
+
+| `type` | Função |
+|--------|--------|
+| `datastore` | Consulta uma base de conhecimento (`datastoreId`) |
+| `http` | Executa uma chamada HTTP externa |
+| `form` | Preenche um formulário (`formId`) |
+| `lead_capture` | Coleta email/telefone do visitante |
+| `connector` | Conector genérico |
+| `agent` | Encaminha para outro agente |
+| `mark_as_resolved` | Marca a conversa como resolvida |
+| `request_human` | Solicita atendimento humano |
+| `delayed_responses` | Respostas com atraso |
+| `follow_up_messages` | Mensagens de follow-up |
+| `artifact_category_selector` | Seleciona categoria de artefatos |
+| `channel_transfer` | Transfere o canal da conversa |
+| `quick_reply_buttons` | Envia botões de resposta rápida |
+
+## Criar Tool HTTP
+
+```bash
+curl -X POST https://api.chatvolt.ai/agents/{agentId}/tools \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "type": "http",
+    "config": {
+      "url": "https://api.exemplo.com/pedidos/{pedidoId}",
+      "method": "GET",
+      "description": "Consulta o status de um pedido",
+      "headers": [
+        { "key": "Authorization", "value": "Bearer ..." }
+      ],
+      "pathVariables": [
+        { "key": "pedidoId", "value": "", "isUserProvided": true, "description": "ID do pedido" }
+      ]
+    }
+  }'
+```
+
+O `config` é validado por tipo. Para `http`, os campos obrigatórios são `url`, `method` e `description` (mínimo 3 caracteres). Parâmetros preenchidos pelo modelo usam `isUserProvided: true` e `description`.
+
+## Listar Tools
+
+```bash
+curl https://api.chatvolt.ai/agents/{agentId}/tools \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY"
+```
+
+A resposta é um array de tools do agente.
+
+## Atualizar
+
+```bash
+curl -X PATCH https://api.chatvolt.ai/agents/{agentId}/tools/{toolId} \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "type": "http",
+    "config": {
+      "url": "https://api.exemplo.com/pedidos/{pedidoId}",
+      "method": "GET",
+      "description": "Consulta o status de um pedido (v2)"
+    }
+  }'
+```
+
+## Remover
+
+```bash
+curl -X DELETE https://api.chatvolt.ai/agents/{agentId}/tools/{toolId} \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY"
+```
+
+## Resposta
+
+Criar e atualizar retornam a tool persistida. Remover retorna:
+
+```json
+{
+  "success": true,
+  "toolId": "tool_abc123"
+}
+```
+
+## Dicas
+
+- `withApproval: true` em uma tool HTTP exige aprovação humana antes da execução ([Aprovações](/pages/approvals/reference)).
+- `notifyOnFailure` notifica quando a tool falha.
+- A tool `datastore` precisa de um `datastoreId`; a tool `form` precisa de um `formId`.

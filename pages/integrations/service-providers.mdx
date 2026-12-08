@@ -1,0 +1,88 @@
+---
+title: 'Service Providers (Canais)'
+description: 'Consulte e configure os provedores de canal da organização: Z-API, Zapper, Twilio, WhatsApp Oficial, Instagram, Telegram e outros.'
+---
+
+Service providers são as conexões de canal e integração da organização (Z-API, Zapper, Twilio, WhatsApp Oficial, Telegram, Instagram, Mercado Livre, Notion, Google Drive etc.).
+
+## Endpoints
+
+| Método | Path | Descrição |
+|--------|------|-----------|
+| `GET` | `/service-providers?type=&agentId=` | Listar providers |
+| `GET` | `/service-providers/{id}` | Obter provider |
+| `PUT` | `/service-providers/{id}` | Atualizar `name` e/ou `agentId` |
+| `DELETE` | `/service-providers/{id}` | Remover provider |
+| `PUT` | `/service-providers/{id}/update-token` | Atualizar token de acesso |
+| `PUT` | `/service-providers/{id}/update-config` | Atualizar configuração |
+| `GET` | `/service-providers/{id}/catalogs` | Catálogos (WhatsApp) |
+| `GET` | `/service-providers/{id}/media?after=` | Mídia (Instagram) |
+| `GET` | `/service-providers/zapi/instance?providerId=` | Instância Z-API |
+| `GET` | `/service-providers/zapperapi/instance?providerId=` | Instância Zapper |
+
+## Listar
+
+```bash
+curl "https://api.chatvolt.ai/service-providers?type=whatsapp" \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY"
+```
+
+Tipos: `website`, `wordpress`, `google_drive`, `notion`, `crisp`, `slack`, `zendesk`, `whatsapp`, `telegram`, `zapi`, `instagram`, `mercadolivre`, `zapperapi`, `twilio`, `youtube`, `whatsapp_official`, `messenger`.
+
+## Atualizar
+
+```bash
+curl -X PUT https://api.chatvolt.ai/service-providers/{providerId} \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "name": "WhatsApp Comercial", "agentId": "agent_abc123" }'
+```
+
+## Atualizar token
+
+```bash
+curl -X PUT https://api.chatvolt.ai/service-providers/{providerId}/update-token \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "accessToken": "EAAG..." }'
+```
+
+## Atualizar configuração
+
+```bash
+curl -X PUT https://api.chatvolt.ai/service-providers/{providerId}/update-config \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "patch": {
+      "webhookEnabled": true,
+      "typingIndicatorEnabled": true
+    }
+  }'
+```
+
+Aceita `{ config: {...} }` (substituição) ou `{ patch: {...} }` (atualização parcial). Para WhatsApp Oficial, o `patch` é restrito aos campos editáveis da UI.
+
+## Zapper
+
+Instâncias Zapper são gerenciadas em endpoints próprios:
+
+| Método | Path | Descrição |
+|--------|------|-----------|
+| `GET` | `/zapper/instances` | Listar instâncias |
+| `POST` | `/zapper/instances` | Criar instância (`{ label, agentId }`) |
+| `GET` | `/zapper/instances/{id}` | Obter instância |
+| `PATCH` | `/zapper/instances/{id}` | Renomear (`{ label }`) |
+| `DELETE` | `/zapper/instances/{id}` | Remover instância |
+| `GET` | `/zapper/instances/{id}/connection` | Status da conexão |
+| `POST` | `/zapper/instances/{id}/restart` | Reiniciar instância |
+| `POST` | `/zapper/instances/db` | Dados locais da instância |
+| `POST` | `/zapper/accounts` | Criar subconta Zapper |
+| `GET` | `/zapper/integrations` | Verificar integração Zapper |
+| `POST` | `/zapper/instances/webhook` | Webhook da Zapper |
+
+## Dicas
+
+- Remover um provider desconecta o canal dos agentes e conversas vinculados.
+- Tokens vêm mascarados para membros sem permissão de revelar dados sensíveis; sessões OWNER/ADMIN (e chaves de organização) recebem o valor completo.
+- Para enviar mensagens, use os endpoints do canal (`/zapi/...`, `/zapper/...`, `/twilio/...`, `/whatsapp/...`).

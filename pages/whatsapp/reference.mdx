@@ -18,7 +18,7 @@ A API de WhatsApp do Chatvolt permite enviar mensagens, templates e mensagens in
 | `POST` | `/messages/interactive/send-location` | Enviar localização |
 | `POST` | `/messages/interactive/location-request` | Solicitar localização |
 | `POST` | `/messages/interactive/send-contact` | Enviar contato |
-| `GET` | `/whatsapp/conversion-tracking` | Tracking de conversão |
+| `POST` | `/whatsapp/conversion-tracking` | Enviar evento de conversão |
 
 ## Enviar Contato
 
@@ -36,9 +36,18 @@ curl -X POST https://api.chatvolt.ai/messages/interactive/send-contact \
 ## Tracking de Conversão
 
 ```bash
-curl -X GET https://api.chatvolt.ai/whatsapp/conversion-tracking \
-  -H "Authorization: Bearer $CHATVOLT_API_KEY"
+curl -X POST https://api.chatvolt.ai/whatsapp/conversion-tracking \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "conversationId": "conv_abc123",
+    "eventName": "Purchase",
+    "value": 199.9,
+    "currency": "BRL"
+  }'
 ```
+
+Veja todos os campos em [Conversões (CTWA)](/pages/whatsapp/conversion-tracking).
 
 ## Exemplo: Enviar Template
 
@@ -48,16 +57,9 @@ curl -X POST https://api.chatvolt.ai/whatsapp/{phoneNumberId}/template-message \
   -H "Content-Type: application/json" \
   -d '{
     "to": "5511988887777",
+    "text": "Olá, João! Seja bem-vindo.",
     "templateName": "boas_vindas",
-    "language": "pt_BR",
-    "components": [
-      {
-        "type": "body",
-        "parameters": [
-          { "type": "text", "text": "João" }
-        ]
-      }
-    ]
+    "templateLangCode": "pt_BR"
   }'
 ```
 
@@ -76,3 +78,9 @@ curl -X POST https://api.chatvolt.ai/messages/interactive/send-buttons \
     ]
   }'
 ```
+
+## Recursos relacionados
+
+<Card title="Conversões (CTWA)" icon="bullseye" href="/pages/whatsapp/conversion-tracking">
+  Envie eventos de conversão para o Meta Ads
+</Card>

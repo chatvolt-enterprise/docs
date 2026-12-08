@@ -11,14 +11,24 @@
 
 ## API Reference
 - Agents: https://docs.chatvolt.ai/pages/agents/reference
+- Agent Tools: https://docs.chatvolt.ai/pages/agents/tools
 - Conversations: https://docs.chatvolt.ai/pages/conversations/reference
+- Conversation Actions: https://docs.chatvolt.ai/pages/conversations/actions
 - Contacts: https://docs.chatvolt.ai/pages/contacts/reference
+- Contacts in Bulk: https://docs.chatvolt.ai/pages/contacts/batch
 - Datastores: https://docs.chatvolt.ai/pages/datastores/reference
+- Datastore Sources: https://docs.chatvolt.ai/pages/datastores/files
 - Dispatches: https://docs.chatvolt.ai/pages/dispatches/reference
+- Dispatch Contacts: https://docs.chatvolt.ai/pages/dispatches/contacts
 - Artifacts: https://docs.chatvolt.ai/pages/artifacts/reference
 - WhatsApp: https://docs.chatvolt.ai/pages/whatsapp/reference
+- WhatsApp Conversions: https://docs.chatvolt.ai/pages/whatsapp/conversion-tracking
 - CRM: https://docs.chatvolt.ai/pages/crm/reference
+- CRM Cards: https://docs.chatvolt.ai/pages/crm/cards
 - Tags: https://docs.chatvolt.ai/pages/tags/reference
-- Forms: https://docs.chatvolt.ai/pages/forms/reference
 - Integrations: https://docs.chatvolt.ai/pages/integrations/reference
+- Service Providers: https://docs.chatvolt.ai/pages/integrations/service-providers
+- YouTube: https://docs.chatvolt.ai/pages/integrations/youtube
+- Tools: https://docs.chatvolt.ai/pages/tools/reference
+- Approvals: https://docs.chatvolt.ai/pages/approvals/reference
 - Webhooks: https://docs.chatvolt.ai/pages/webhooks/reference

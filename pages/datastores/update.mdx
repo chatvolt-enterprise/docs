@@ -3,6 +3,8 @@ title: 'Atualizar Datastore'
 openapi: 'PATCH /datastores/{id}'
 ---
 
+Atualiza parcialmente um datastore.
+
 ## Request
 
 ```bash
@@ -10,27 +12,30 @@ curl -X PATCH https://api.chatvolt.ai/datastores/{datastoreId} \
   -H "Authorization: Bearer $CHATVOLT_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "name": "Base Atualizada",
-    "description": "Nova descrição"
+    "name": "Base Comercial",
+    "description": "Documentos do time comercial",
+    "isPublic": true
   }'
 ```
 
+### Parâmetros
+
+| Campo | Tipo | Descrição |
+|-------|------|-----------|
+| `name` | string | Novo nome |
+| `description` | string | Nova descrição |
+| `isPublic` | boolean | Torna público/privado (`visibility`) |
+| `config` | object | Configuração do datastore |
+| `pluginName` | string | Nome do plugin (máx. 20) |
+| `pluginDescriptionForHumans` | string | Descrição para humanos |
+| `pluginDescriptionForModel` | string | Descrição para o modelo |
+
 ## Resposta
 
-```json
-{
-  "data": {
-    "id": "ds_abc123",
-    "name": "Base Atualizada",
-    "updatedAt": "2026-07-23T14:00:00Z"
-  },
-  "success": true,
-  "error": null
-}
-```
+Retorna o datastore atualizado em JSON.
 
 ## Dicas
 
-- **`PATCH` é parcial**: envie só os campos que mudam; os demais são preservados.
-- Renomear a base não afeta os índices nem os agentes conectados.
-- Se a base está em processo de indexação, a atualização de metadados é imediata e segura.
+- `PATCH` é parcial: envie apenas o que muda.
+- `isPublic: true` permite consultar o datastore sem autenticação.
+- A chave e as fontes do datastore não são alteradas por este endpoint.

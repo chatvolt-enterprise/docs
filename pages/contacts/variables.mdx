@@ -1,37 +1,85 @@
 ---
 title: 'Variáveis de Contato'
-openapi: 'GET /contacts/variables'
+description: 'Leia, crie, atualize e remova as variáveis customizadas de um contato.'
+openapi: 'GET /contacts/variables, POST /contacts/variables, PUT /contacts/variables, DELETE /contacts/variables'
 ---
 
-## Listar Variáveis
+Variáveis de contato armazenam dados extras por contato (ex.: `cargo`, `plano`) e podem ser usadas em templates e nas respostas do agente.
+
+## Endpoints
+
+| Método | Path | Descrição |
+|--------|------|-----------|
+| `GET` | `/contacts/variables?id=` | Listar variáveis do contato |
+| `POST` | `/contacts/variables` | Criar/atualizar uma variável |
+| `PUT` | `/contacts/variables` | Atualizar uma variável |
+| `DELETE` | `/contacts/variables` | Remover uma variável |
+
+## Listar
 
 ```bash
-curl -X GET https://api.chatvolt.ai/contacts/variables \
+curl "https://api.chatvolt.ai/contacts/variables?id=contact_abc123" \
   -H "Authorization: Bearer $CHATVOLT_API_KEY"
 ```
 
-## Criar Variável
+```json
+{
+  "variables": { "cargo": "Gerente", "plano": "pro" },
+  "variableList": [
+    { "varName": "cargo", "varValue": "Gerente", "source": "human" }
+  ]
+}
+```
+
+## Criar/atualizar
 
 ```bash
 curl -X POST https://api.chatvolt.ai/contacts/variables \
   -H "Authorization: Bearer $CHATVOLT_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "contactId": "contact_abc123",
+    "id": "contact_abc123",
     "key": "cargo",
-    "value": "Gerente"
+    "value": "Gerente",
+    "source": "human"
   }'
 ```
 
-## Listar Variáveis Disponíveis
+### Corpo
+
+| Campo | Tipo | Obrigatório | Descrição |
+|-------|------|:-----------:|-----------|
+| `id` | string | ✓ | ID do contato |
+| `key` | string | ✓ | Nome da variável |
+| `value` | qualquer | ✓ | Valor da variável |
+| `source` | string | ✓ | `human` ou `ai` |
+
+`PUT` usa o mesmo corpo do `POST`.
+
+## Remover
 
 ```bash
-curl -X GET https://api.chatvolt.ai/contacts/available-variables \
+curl -X DELETE "https://api.chatvolt.ai/contacts/variables?id=contact_abc123&key=cargo" \
   -H "Authorization: Bearer $CHATVOLT_API_KEY"
+```
+
+A variável vai na **query** (`id` e `key`). Sem `key`, todas as variáveis do contato são removidas.
+
+## Variáveis disponíveis
+
+```bash
+curl https://api.chatvolt.ai/contacts/available-variables \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY"
+```
+
+Retorna as chaves/variedades de valores já usadas na organização:
+
+```json
+{ "variables": { "cargo": ["Gerente", "Diretor"] } }
 ```
 
 ## Dicas
 
-- **Variáveis de contato são persistidas** e podem ser usadas nos templates de mensagem e nas respostas do agente.
-- Use chaves estáveis (ex.: `cargo`, `plano`) — renomear uma chave perde o histórico do valor anterior.
-- A listagem de variáveis disponíveis mostra as chaves padrão do sistema; as customizadas criadas via POST aparecem junto.
+- Use chaves estáveis (ex.: `cargo`, `plano`) — renomear uma chave perde o histórico.
+- `source` diferencia alterações feitas por humano (`human`) das feitas pela IA (`ai`).
+- A listagem de variáveis disponíveis agrupa até um limite de valores por chave.

@@ -1,0 +1,65 @@
+---
+title: 'Cards do CRM'
+description: 'Crie um card no Flux CRM a partir de um contato e agente, opcionalmente iniciando a conversa com uma mensagem.'
+---
+
+Cria uma conversa/card em uma etapa do Flux CRM para um contato, associada a um agente.
+
+## Request
+
+```bash
+curl -X POST https://api.chatvolt.ai/crm/card \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "agentId": "agent_abc123",
+    "scenarioId": "scenario_abc123",
+    "stepId": "step_abc123",
+    "name": "João Silva",
+    "phone": "5511988887777",
+    "email": "joao@exemplo.com",
+    "contextMessage": "Cliente pediu proposta",
+    "tags": ["lead"],
+    "isAiEnabled": true,
+    "status": "UNRESOLVED",
+    "priority": "medium"
+  }'
+```
+
+### Parâmetros
+
+| Campo | Tipo | Obrigatório | Descrição |
+|-------|------|:-----------:|-----------|
+| `agentId` | string | ✓ | Agente que atenderá o card |
+| `stepId` | string | ✓* | Etapa do cenário |
+| `scenarioId` + `stepIndex` | string + number | ✓* | Alternativa a `stepId`: cenário + índice da etapa |
+| `contactId` | string |  | Contato existente |
+| `name` / `phone` / `email` | string |  | Dados para localizar/criar o contato |
+| `contextMessage` | string |  | Mensagem de contexto injetada no agente |
+| `tags` | array |  | Tags da conversa |
+| `isAiEnabled` | boolean |  | Liga/desliga a IA no card |
+| `status` | string |  | `RESOLVED`, `UNRESOLVED` ou `HUMAN_REQUESTED` |
+| `priority` | string |  | `LOW`, `MEDIUM` ou `HIGH` |
+| `assigneeId` / `assigneeEmail` | string |  | Atendente responsável |
+| `shouldSendInitialMessage` | boolean |  | Envia a mensagem inicial ao contato |
+| `channel` | string |  | Canal usado no envio inicial |
+
+## Resposta
+
+Retorna a conversa criada/atualizada (card):
+
+```json
+{
+  "id": "conv_abc123",
+  "organizationId": "org_abc123",
+  "agentId": "agent_abc123",
+  "status": "UNRESOLVED"
+}
+```
+
+## Dicas
+
+- É obrigatório informar `stepId` **ou** `scenarioId` + `stepIndex`.
+- O endpoint exige **plano Pro**; caso contrário retorna `402`.
+- Quando o contato já existe (por `contactId`, telefone ou email), o card é criado para ele em vez de duplicar.
+- `shouldSendInitialMessage` só faz sentido para canais que permitem envio ativo (ex.: WhatsApp com template).

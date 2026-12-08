@@ -1,35 +1,44 @@
 ---
 title: 'Obter Datastore'
-description: 'Recupere os detalhes de um datastore pelo ID, incluindo nome, tipo, visibilidade e configurações da base de conhecimento indexada.'
 openapi: 'GET /datastores/{id}'
 ---
 
 ## Request
 
 ```bash
-curl -X GET https://api.chatvolt.ai/datastores/{datastoreId} \
+curl https://api.chatvolt.ai/datastores/{datastoreId} \
   -H "Authorization: Bearer $CHATVOLT_API_KEY"
 ```
+
+### Filtros de fontes (query)
+
+| Parâmetro | Descrição |
+|-----------|-----------|
+| `search` | Busca pelo nome da fonte |
+| `status` | Status da fonte |
+| `type` | Tipo da fonte |
+| `groupId` | Grupo da fonte |
+| `offset` / `limit` | Paginação das fontes (`offset * limit`) |
 
 ## Resposta
 
 ```json
 {
-  "data": {
-    "id": "ds_abc123",
-    "name": "Base de Conhecimento",
-    "description": "Documentos da empresa",
-    "documentCount": 42,
-    "createdAt": "2026-07-23T10:00:00Z",
-    "updatedAt": "2026-07-23T12:00:00Z"
-  },
-  "success": true,
-  "error": null
+  "id": "ds_abc123_v3",
+  "name": "Base de Conhecimento",
+  "type": "qdrant",
+  "visibility": "private",
+  "datasources": [
+    { "id": "src_abc123", "type": "text", "status": "completed" }
+  ],
+  "apiKeys": [
+    { "id": "key_abc123", "key": "..." }
+  ]
 }
 ```
 
 ## Dicas
 
-- O `documentCount` mostra quantos documentos estão indexados — use para monitorar a saúde da base.
-- Consulte antes de rodar queries para confirmar que o datastore existe e está populado.
-- Compare `updatedAt` com o último sync para saber se a indexação terminou de processar.
+- O datastore precisa pertencer à organização da chave (`401` caso contrário).
+- `datasources` já vem paginado pelos filtros da query.
+- Para reprocessar uma fonte, use `POST /datasources/{id}/synch`.

@@ -3,7 +3,7 @@ title: 'Deletar Datastore'
 openapi: 'DELETE /datastores/{id}'
 ---
 
-<Warning>A deleção é permanente. Todos os documentos e dados serão perdidos.</Warning>
+<Warning>A deleção remove o datastore, suas fontes e os arquivos no S3. Não há como recuperar.</Warning>
 
 ## Request
 
@@ -14,19 +14,18 @@ curl -X DELETE https://api.chatvolt.ai/datastores/{datastoreId} \
 
 ## Resposta
 
+Retorna o datastore removido:
+
 ```json
 {
-  "data": {
-    "id": "ds_abc123",
-    "deleted": true
-  },
-  "success": true,
-  "error": null
+  "id": "ds_abc123_v3",
+  "name": "Base de Conhecimento",
+  "type": "qdrant"
 }
 ```
 
 ## Dicas
 
-- **A deleção remove a base e seus índices** — agentes que usavam o datastore passam a responder apenas com o próprio conhecimento.
-- Verifique se algum agente ativo referencia o datastore antes de deletar.
-- A operação é irreversível; exporte os documentos antes se precisar de backup.
+- O datastore precisa pertencer à organização da chave (`401` caso contrário).
+- Todos os vetores, fontes e arquivos são removidos.
+- Agentes que usavam o datastore deixam de ter acesso à base.

@@ -1,0 +1,74 @@
+---
+title: 'Mensagens Rápidas do Agente'
+description: 'Liste e substitua as mensagens rápidas (quick messages) configuradas no agente, com suporte a variáveis.'
+---
+
+Mensagens rápidas são respostas pré-escritas que atendentes usam no inbox. Este endpoint lê e substitui a lista do agente.
+
+## Endpoints
+
+| Método | Path | Descrição |
+|--------|------|-----------|
+| `GET` | `/agents/{agentId}/quick-messages` | Listar mensagens rápidas |
+| `PUT` | `/agents/{agentId}/quick-messages` | Substituir a lista inteira |
+
+## Listar
+
+```bash
+curl https://api.chatvolt.ai/agents/{agentId}/quick-messages \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY"
+```
+
+Por padrão as variáveis são processadas. Use `?raw=true` para receber o texto original:
+
+```bash
+curl "https://api.chatvolt.ai/agents/{agentId}/quick-messages?raw=true" \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY"
+```
+
+### Resposta
+
+```json
+{
+  "quickMessages": [
+    {
+      "id": "qm_abc123",
+      "title": "Boas-vindas",
+      "message": "Olá, {{contact.firstName}}! Como posso ajudar?",
+      "createdAt": "2026-01-10T12:00:00.000Z",
+      "updatedAt": "2026-01-10T12:00:00.000Z"
+    }
+  ]
+}
+```
+
+## Substituir a lista
+
+```bash
+curl -X PUT https://api.chatvolt.ai/agents/{agentId}/quick-messages \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "quickMessages": [
+      {
+        "title": "Boas-vindas",
+        "message": "Olá, {{contact.firstName}}! Como posso ajudar?"
+      }
+    ]
+  }'
+```
+
+### Parâmetros
+
+| Campo | Tipo | Obrigatório | Descrição |
+|-------|------|:-----------:|-----------|
+| `quickMessages` | array | ✓ | Lista completa que substituirá a atual |
+| `quickMessages[].id` | string |  | Preserva o ID de uma mensagem existente |
+| `quickMessages[].title` | string | ✓ | Título (até 100 caracteres) |
+| `quickMessages[].message` | string | ✓ | Texto (até 2000 caracteres) |
+
+## Dicas
+
+- O `PUT` **substitui** a lista: envie todas as mensagens que devem permanecer.
+- IDs omitidos são gerados automaticamente.
+- Variáveis como `{{contact.firstName}}` são resolvidas no envio; use `?raw=true` para editá-las.

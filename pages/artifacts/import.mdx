@@ -1,0 +1,108 @@
+---
+title: 'Importar e Consultar Artefatos'
+description: 'Importe o catálogo do WhatsApp para artefatos, busque mídia por nome e registre buscas de artefatos.'
+---
+
+Operações de catálogo e mídia de artefatos.
+
+## Endpoints
+
+| Método | Path | Descrição |
+|--------|------|-----------|
+| `POST` | `/artifacts/import-whatsapp` | Importar catálogo do WhatsApp |
+| `GET` | `/artifacts/media-by-name` | Buscar mídia pelo nome do artefato |
+| `POST` | `/artifacts/searches/log` | Registrar uma busca de artefato |
+
+## Importar catálogo do WhatsApp
+
+```bash
+curl -X POST https://api.chatvolt.ai/artifacts/import-whatsapp \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "serviceProviderId": "sp_abc123",
+    "catalogId": "catalog_abc123",
+    "categoryId": "cat_abc123",
+    "locale": "pt-BR"
+  }'
+```
+
+### Parâmetros
+
+| Campo | Tipo | Obrigatório | Descrição |
+|-------|------|:-----------:|-----------|
+| `serviceProviderId` | string | ✓ | Provider do WhatsApp com token de acesso |
+| `catalogId` | string | ✓ | ID do catálogo do WhatsApp |
+| `categoryId` | string | ✓ | Categoria de artefatos que receberá os itens |
+| `locale` | string |  | Idioma dos nomes de mídia (padrão `en-US`; `pt*` usa “MÍDIA”) |
+
+### Resposta
+
+```json
+{
+  "message": "Import completed",
+  "createdCount": 12,
+  "updatedCount": 0,
+  "skippedCount": 1,
+  "errorCount": 0
+}
+```
+
+## Buscar mídia por nome
+
+```bash
+curl "https://api.chatvolt.ai/artifacts/media-by-name?name=Fone%20Bluetooth&channel=whatsapp&agentId=agent_abc123" \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY"
+```
+
+### Query
+
+| Parâmetro | Obrigatório | Descrição |
+|-----------|:-----------:|-----------|
+| `name` | ✓ | Nome do artefato |
+| `channel` |  | Canal da busca |
+| `agentId` |  | Agente que originou a busca |
+| `internalSearch` |  | `true` registra a busca e omite IDs internos |
+
+### Resposta
+
+```json
+{
+  "data": [
+    {
+      "id": "media_abc123",
+      "name": "MÍDIA 1",
+      "s3Url": "https://...",
+      "mediaType": "image"
+    }
+  ],
+  "meta": {
+    "foundArtifact": { "id": "artifact_abc123", "name": "Fone Bluetooth" },
+    "channel": "whatsapp"
+  }
+}
+```
+
+## Registrar busca
+
+```bash
+curl -X POST https://api.chatvolt.ai/artifacts/searches/log \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "q": "fone bluetooth",
+    "channel": "whatsapp",
+    "agentId": "agent_abc123",
+    "artifactId": "artifact_abc123"
+  }'
+```
+
+```json
+{ "data": { "success": true } }
+```
+
+## Dicas
+
+- A importação exige um provider do WhatsApp com `accessToken` válido.
+- Use `internalSearch=true` quando a busca partir do agente; assim as métricas de busca são registradas.
+- Para CRUD de artefatos e categorias, veja [Artefatos](/pages/artifacts/reference).

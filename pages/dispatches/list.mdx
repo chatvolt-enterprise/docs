@@ -1,38 +1,54 @@
 ---
 title: 'Listar Disparos'
-description: 'Liste todos os disparos em massa cadastrados na sua organização, com status de envio, canal utilizado, agendamento e métricas de entrega.'
 openapi: 'GET /dispatches'
 ---
 
 ## Request
 
 ```bash
-curl -X GET https://api.chatvolt.ai/dispatches \
+curl "https://api.chatvolt.ai/dispatches?limit=20&offset=0" \
   -H "Authorization: Bearer $CHATVOLT_API_KEY"
 ```
+
+### Parâmetros de Query
+
+| Parâmetro | Descrição |
+|-----------|-----------|
+| `offset` / `limit` | Paginação |
+| `search` | Busca pelo nome |
+| `status` | Status do disparo |
+| `agentId` | Filtrar por agente |
+| `template` | Filtrar pelo template |
+| `crmScenarioId` / `crmStepId` | Filtrar por CRM |
+| `startDate` / `endDate` | Intervalo de datas |
+| `archived` | Incluir/filtrar arquivados |
+| `contactListId` | Filtrar por lista de contatos |
+| `apiType` | `MM_LITE` ou `CLOUD_API` |
 
 ## Resposta
 
 ```json
 {
-  "data": [
+  "dispatches": [
     {
       "id": "dispatch_abc123",
       "name": "Campanha Julho",
-      "channel": "whatsapp",
-      "status": "sent",
-      "totalContacts": 150,
-      "sentCount": 150,
-      "createdAt": "2026-07-23T10:00:00Z"
+      "status": "RUNNING",
+      "sentCount": 120,
+      "pendingCount": 30,
+      "errorCount": 2,
+      "canceledCount": 0,
+      "retryableCount": 2,
+      "errorMessage": null
     }
   ],
-  "success": true,
-  "error": null
+  "count": 1
 }
 ```
 
+`sentCount` = entregues + pendentes transmitidos ao provider.
+
 ## Dicas
 
-- Use `sentCount`/`totalContacts` para acompanhar o progresso de disparos em andamento.
-- Filtre por status (`draft`, `queued`, `sent`) para separar campanhas concluídas das que precisam de ação.
-- A listagem retorna o resumo das campanhas; detalhes de cada envio vêm nos endpoints específicos de dispatch.
+- Use `GET /dispatches/{id}/logs` para o detalhe por contato.
+- Para repetir falhas, use `POST /dispatches/{id}/retry`; para interromper, `POST /dispatches/{id}/stop`.

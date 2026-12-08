@@ -1,0 +1,50 @@
+---
+title: 'Mesclar Contatos'
+description: 'Una dois contatos duplicados: mantenha um registro e mova conversas, atribuições e dados do contato descartado.'
+---
+
+Mescla dois contatos existentes. As conversas do contato descartado são movidas para o contato mantido e o descartado é excluído.
+
+## Request
+
+```bash
+curl -X POST https://api.chatvolt.ai/contacts/merge \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "keepContactId": "contact_abc123",
+    "discardContactId": "contact_def456",
+    "update": {
+      "firstName": "João Silva",
+      "email": "joao@exemplo.com"
+    }
+  }'
+```
+
+### Parâmetros
+
+| Campo | Tipo | Obrigatório | Descrição |
+|-------|------|:-----------:|-----------|
+| `keepContactId` | string | ✓ | Contato que será mantido |
+| `discardContactId` | string | ✓ | Contato que será descartado após a mesclagem |
+| `update.firstName` | string |  | Novo nome para o contato mantido |
+| `update.email` | string |  | Novo email (vazio remove) |
+
+## Resposta
+
+Retorna o contato mantido com os dados consolidados:
+
+```json
+{
+  "id": "contact_abc123",
+  "firstName": "João Silva",
+  "email": "joao@exemplo.com",
+  "phoneNumber": "5511988887777"
+}
+```
+
+## Dicas
+
+- Use quando o mesmo cliente aparece duplicado (ex.: telefone com e sem o nono dígito).
+- `keepContactId` e `discardContactId` precisam ser diferentes e pertencer à organização.
+- O merge move as conversas antes de excluir o contato descartado; os vínculos não são perdidos.

@@ -1,0 +1,137 @@
+---
+title: 'Fontes do Datastore'
+description: 'Adicione e gerencie as fontes de conhecimento de um datastore: texto, página, site, arquivo, YouTube, Q&A, Notion e Google Drive.'
+---
+
+Um datastore é alimentado por **datasources** (fontes). Cada fonte tem um `type` e uma configuração própria.
+
+## Endpoints
+
+| Método | Path | Descrição |
+|--------|------|-----------|
+| `POST` | `/datasources` | Criar ou atualizar uma fonte |
+| `POST` | `/datasources/check` | Validar uma fonte antes de criar |
+| `GET` | `/datasources/list` | Listar fontes de um datastore |
+| `GET` | `/datasources/{id}` | Obter fonte |
+| `DELETE` | `/datasources/{id}` | Remover fonte |
+| `POST` | `/datasources/{id}/synch` | Reprocessar/reindexar fonte |
+| `GET` | `/datasources/{id}/chunks/{chunkId}` | Obter um chunk processado |
+| `POST` | `/datasources/bulk-delete` | Remover várias fontes |
+| `POST` | `/datastores/{id}/generate-upload-link` | URL assinada para upload no S3 |
+
+## Tipos de fonte
+
+| `type` | Configuração principal |
+|--------|------------------------|
+| `text` | `datasourceText` + `config.source_url` opcional |
+| `web_page` | `config.source_url` |
+| `web_site` | `config.source_url`, `config.sitemap` ou `config.custom_urls` |
+| `file` | upload `multipart/form-data` ou `config.file_url` |
+| `qa` | `config.question`, `config.answer`, `config.source_url` |
+| `youtube_video` / `youtube_bulk` | `config.source_url` (YouTube) |
+| `notion` / `notion_page` | `config.serviceProviderId`, `config.notebooks` |
+| `google_drive_file` / `google_drive_folder` | `config.serviceProviderId`, `config.objectId`, `config.mime_type` |
+
+Todas as fontes aceitam `name`, `datastoreId`, `config.custom_id` e `config.tags`.
+
+## Criar fonte de texto
+
+```bash
+curl -X POST https://api.chatvolt.ai/datasources \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "type": "text",
+    "name": "Política de troca",
+    "datastoreId": "ds_abc123",
+    "datasourceText": "Trocas são aceitas em até 30 dias...",
+    "config": { "tags": ["politicas"] }
+  }'
+```
+
+## Criar fonte de página web
+
+```bash
+curl -X POST https://api.chatvolt.ai/datasources \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "type": "web_page",
+    "datastoreId": "ds_abc123",
+    "config": { "source_url": "https://exemplo.com/faq" }
+  }'
+```
+
+## Enviar arquivo
+
+```bash
+curl -X POST https://api.chatvolt.ai/datasources \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY" \
+  -F 'file=@manual.pdf' \
+  -F 'datastoreId=ds_abc123' \
+  -F 'fileName=manual.pdf'
+```
+
+Para arquivos grandes, gere uma URL assinada e envie o binário direto para o S3:
+
+```bash
+curl -X POST https://api.chatvolt.ai/datastores/{datastoreId}/generate-upload-link \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "fileName": "manual.pdf", "type": "application/pdf" }'
+```
+
+A URL retornada é válida por 15 minutos e aceita `PUT` com o binário.
+
+## Listar fontes
+
+```bash
+curl "https://api.chatvolt.ai/datasources/list?datastoreId=ds_abc123&offset=0&limit=20" \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY"
+```
+
+```json
+{
+  "data": [ { "id": "src_abc123", "type": "text", "status": "completed" } ],
+  "pagination": { "total": 1, "offset": 0, "limit": 20, "count": 1 }
+}
+```
+
+## Reprocessar
+
+```bash
+curl -X POST https://api.chatvolt.ai/datasources/{datasourceId}/synch \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY"
+```
+
+A fonte volta para o status `pending` e é reprocessada pelo worker. Para `web_site`, apenas uma sincronização por organização pode rodar por vez (`409` se já houver outra).
+
+## Remover em lote
+
+```bash
+curl -X POST https://api.chatvolt.ai/datasources/bulk-delete \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "datastoreId": "ds_abc123", "ids": ["src_abc123", "src_def456"] }'
+```
+
+## API Keys do Datastore
+
+Cada datastore pode ter chaves próprias para consulta pública:
+
+```bash
+curl https://api.chatvolt.ai/datastores/{datastoreId}/api-keys \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY"
+```
+
+| Método | Path | Descrição |
+|--------|------|-----------|
+| `GET` | `/datastores/{id}/api-keys` | Listar chaves |
+| `POST` | `/datastores/{id}/api-keys` | Criar chave |
+| `DELETE` | `/datastores/{id}/api-keys` | Remover chave (`{ "apiKeyId": "..." }`) |
+
+## Dicas
+
+- Formatos de arquivo aceitos são validados pelo `mimetype`; envie o `Content-Type` correto.
+- Fontes `web_site` e `notion` exigem plano pago; `google_drive_folder` e `youtube_video` exigem plano Pro.
+- Use `POST /datasources/check` para validar tamanho/configuração antes de criar.

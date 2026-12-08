@@ -1,6 +1,6 @@
 ---
 title: 'Obter Conversa'
-description: 'Recupere os detalhes de uma conversa específica pelo ID, incluindo canal, status, participantes, tags e demais metadados do atendimento.'
+description: 'Recupere os detalhes de uma conversa específica pelo ID, incluindo canal, status, participantes e metadados.'
 openapi: 'GET /conversation/{conversationId}'
 ---
 
@@ -13,26 +13,26 @@ curl -X GET https://api.chatvolt.ai/conversation/{conversationId} \
 
 ## Resposta
 
+A conversa é devolvida direto em JSON:
+
 ```json
 {
-  "data": {
-    "id": "conv_abc123",
-    "agentId": "agent_xyz",
-    "channel": "whatsapp",
-    "status": "active",
-    "priority": "normal",
-    "aiEnabled": true,
-    "contactId": "contact_456",
-    "createdAt": "2026-07-23T10:00:00Z",
-    "updatedAt": "2026-07-23T12:00:00Z"
-  },
-  "success": true,
-  "error": null
+  "id": "conv_abc123",
+  "agentId": "agent_xyz",
+  "channel": "whatsapp",
+  "status": "UNRESOLVED",
+  "isAiEnabled": true,
+  "participantsContacts": [
+    { "id": "contact_456", "firstName": "João", "phoneNumber": "5511988887777" }
+  ],
+  "ctwaAttributions": [],
+  "createdAt": "2026-12-08T10:00:00.000Z",
+  "updatedAt": "2026-12-08T12:00:00.000Z"
 }
 ```
 
 ## Dicas
 
-- Consulte este endpoint antes de montar a tela de detalhe do atendimento: ele traz canal, status, prioridade e `aiEnabled` num único request.
-- Use `agentId` e `contactId` retornados para navegar para as páginas do agente e do contato.
-- O `status` e o `priority` podem ser alterados depois via `set-status` e `set-priority`.
+- O endpoint retorna apenas conversas da organização da chave (`401` caso contrário).
+- Use `agentId` e os contatos retornados para navegar entre agente e contato.
+- Status e prioridade podem ser alterados via `set-status` e `set-priority`.

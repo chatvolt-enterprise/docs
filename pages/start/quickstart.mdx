@@ -1,6 +1,6 @@
 ---
 title: 'Quickstart'
-description: 'Faça sua primeira chamada à API do Chatvolt em 5 minutos: autentique, crie um agente, envie mensagens e receba respostas via HTTP.'
+description: 'Faça sua primeira chamada à API do Chatvolt em 5 minutos: autentique, consulte um agente e envie mensagens em uma conversa.'
 ---
 
 Vamos fazer uma consulta a um agente. Você vai precisar de:
@@ -27,27 +27,41 @@ curl -X POST https://api.chatvolt.ai/agents/{agentId}/query \
 
 ```json
 {
-  "data": {
-    "content": "Nosso horário de funcionamento é de segunda a sexta, das 9h às 18h.",
-    "conversationId": "conv_abc123"
-  },
-  "success": true,
-  "error": null
+  "answer": "Nosso horário de funcionamento é de segunda a sexta, das 9h às 18h.",
+  "messageId": "msg_abc123",
+  "conversationId": "conv_abc123",
+  "visitorId": "visitor_abc123",
+  "sources": []
 }
 ```
 
 ## 2. Enviar Mensagem em uma Conversa
 
-Com o `conversationId` da resposta anterior, você pode continuar a conversa:
+Use o `conversationId` da resposta anterior. O endpoint aceita três formas de localizar a conversa no path: por `conversationId`, por `phone` ou por `email`.
 
 ```bash
-curl -X POST https://api.chatvolt.ai/conversation/message/conv_abc123 \
+curl -X POST https://api.chatvolt.ai/conversation/message/conversationId/conv_abc123 \
   -H "Authorization: Bearer {apiKey}" \
   -H "Content-Type: application/json" \
   -d '{
     "message": "E aos sábados?",
-    "type": "text"
+    "agentId": "agent_abc123"
   }'
+```
+
+No body, `message` é obrigatório (ou `attachments`). `agentId`, `channel`, `visitorId` e `contactId` são opcionais.
+
+**Resposta:**
+
+```json
+{
+  "success": true,
+  "message": {
+    "id": "msg_def456",
+    "text": "E aos sábados?",
+    "from": "user"
+  }
+}
 ```
 
 ## 3. Próximos Passos
@@ -55,3 +69,4 @@ curl -X POST https://api.chatvolt.ai/conversation/message/conv_abc123 \
 - [Documentação completa de Agentes](/pages/agents/reference)
 - [Gerenciar Conversas](/pages/conversations/reference)
 - [Trabalhar com Contatos](/pages/contacts/reference)
+- [Enviar mensagens por WhatsApp](/pages/whatsapp/reference)
