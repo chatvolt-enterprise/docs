@@ -1,0 +1,95 @@
+---
+title: 'Contatos em Lote'
+description: 'Crie, remova e exclua contatos em lote, por lista de IDs ou pelos mesmos filtros do inbox.'
+---
+
+Operações em massa para contatos. Úteis para importações e limpezas.
+
+## Endpoints
+
+| Método | Path | Descrição |
+|--------|------|-----------|
+| `POST` | `/contacts/batch-create` | Criar vários contatos |
+| `DELETE` | `/contacts/batch-delete` | Remover contatos por ID |
+| `DELETE` | `/contacts/bulk-delete-by-filter` | Remover contatos pelos filtros do inbox |
+
+## Criar em lote
+
+```bash
+curl -X POST https://api.chatvolt.ai/contacts/batch-create \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '[
+    {
+      "firstName": "João",
+      "phoneNumber": "5511988887777",
+      "email": "joao@exemplo.com"
+    },
+    {
+      "firstName": "Maria",
+      "phoneNumber": "5511977776666"
+    }
+  ]'
+```
+
+### Campos
+
+| Campo | Tipo | Obrigatório | Descrição |
+|-------|------|:-----------:|-----------|
+| `firstName` | string | ✓ | Nome do contato |
+| `phoneNumber` | string | ✓ | Telefone com DDI (normalizado para E.164 sem `+`) |
+| `email` | string |  | Email válido; email inválido é ignorado |
+
+### Resposta (`201`)
+
+```json
+{
+  "message": "2 contacts created, 0 skipped.",
+  "createdCount": 2,
+  "skippedCount": 0,
+  "totalSubmitted": 2
+}
+```
+
+Duplicatas (mesmo telefone na organização) são contadas em `skippedCount`.
+
+## Remover por ID
+
+```bash
+curl -X DELETE https://api.chatvolt.ai/contacts/batch-delete \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "contactIds": ["contact_abc123", "contact_def456"] }'
+```
+
+```json
+{ "message": "2 contacts deleted successfully.", "count": 2 }
+```
+
+Se algum ID não pertencer à organização, a chamada é rejeitada com `403`.
+
+## Remover pelos filtros do inbox
+
+```bash
+curl -X DELETE https://api.chatvolt.ai/contacts/bulk-delete-by-filter \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "search": "cliente@exemplo.com",
+    "hasEmail": "true",
+    "startDate": "2026-01-01",
+    "endDate": "2026-01-31"
+  }'
+```
+
+Aceita os mesmos filtros da listagem de contatos: `search`, `tags`, `tagMode`, `crmScenario`, `crmStep`, `conversationStatus`, `agent`, `priority`, `startDate`, `endDate`, `hasEmail`, `hasPhone`, `adSourceId`, `channel`, `assigneeId`, `createdById`, `excludedContactIds` e `variables`.
+
+```json
+{ "message": "37 contacts deleted successfully.", "count": 37 }
+```
+
+## Dicas
+
+- Use `excludedContactIds` para proteger contatos específicos na exclusão por filtro.
+- A exclusão por filtro respeita o escopo de permissões da organização.
+- Prefira `batch-delete` quando já tem a lista exata de IDs.

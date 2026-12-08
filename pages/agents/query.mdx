@@ -65,20 +65,24 @@ curl -X POST https://api.chatvolt.ai/agents/{agentId}/query \
 
 ```json
 {
-  "data": {
-    "content": "Olá! Seu pedido #12345 está a caminho. O prazo de entrega é até amanhã.",
-    "conversationId": "conv_abc123",
-    "sources": [
-      {
-        "name": "politica-de-entrega.pdf",
-        "url": "https://..."
-      }
-    ]
-  },
-  "success": true,
-  "error": null
+  "answer": "Olá! Seu pedido #12345 está a caminho. O prazo de entrega é até amanhã.",
+  "messageId": "msg_abc123",
+  "conversationId": "conv_abc123",
+  "visitorId": "visitor_abc123",
+  "sources": [
+    {
+      "name": "politica-de-entrega.pdf",
+      "url": "https://..."
+    }
+  ]
 }
 ```
+
+`answer` é o texto da resposta, `messageId` identifica a mensagem gerada e `conversationId` deve ser reutilizado nas próximas chamadas para manter o contexto.
+
+### Com `callbackURL`
+
+Se `callbackURL` for enviada e `streaming` for `false`, a API responde `202` imediatamente e envia o resultado por `POST` para a URL informada.
 
 ## Streaming (SSE)
 
@@ -108,10 +112,18 @@ await fetchEventSource(`https://api.chatvolt.ai/agents/${agentId}/query`, {
   },
 
   onmessage(event) {
-    if (event.data === '[DONE]') return;
-    const data = JSON.parse(event.data);
-    // data.content contém o texto do chunk
-    console.log(data.content);
+    if (event.data === '[DONE]' || event.data === encodeURIComponent('[DONE]')) return;
+    // Os dados do SSE chegam codificados com encodeURIComponent.
+    const raw = decodeURIComponent(event.data);
+    if (event.event === 'answer') {
+      // raw contém o texto do chunk
+      process.stdout.write(raw);
+      return;
+    }
+    if (event.event === 'endpoint_response') {
+      // Objeto final: { answer, messageId, conversationId, visitorId, sources, metadata }
+      console.log(JSON.parse(raw));
+    }
   },
 
   onclose() { console.log('Stream encerrado'); },
@@ -119,14 +131,25 @@ await fetchEventSource(`https://api.chatvolt.ai/agents/${agentId}/query`, {
 });
 ```
 
+Eventos enviados no stream:
+
+| Evento | Conteúdo |
+|--------|----------|
+| `answer` | Chunk de texto da resposta (encodado com `encodeURIComponent`) |
+| `endpoint_response` | JSON final com `answer`, `messageId`, `conversationId`, `visitorId`, `sources` e `metadata` |
+| `error` | Mensagem de erro do processamento |
+
+O stream termina com um evento `data: [DONE]`.
+
 ## Erros
 
 | Código | Significado |
 |--------|-------------|
-| `401` | Chave de API inválida |
-| `402` | Limite de uso mensal atingido |
+| `401` | Agente ou datastore não pertence à organização da chave |
+| `402` | Limite de uso do plano atingido |
+| `403` | Chave de API ausente ou inválida |
 | `404` | Agente não encontrado |
-| `429` | Muitas requisições |
+| `429` | Rate limit do endpoint |
 
 [Veja todos os códigos de erro](/pages/errors).
 

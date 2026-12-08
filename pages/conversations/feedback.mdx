@@ -1,0 +1,95 @@
+---
+title: 'Feedback e Respostas Negativas'
+description: 'Registre feedback negativo da última resposta do agente e consulte/atualize a fila de mensagens negativas da organização.'
+---
+
+Registra que a última resposta do agente não ajudou o cliente e permite consultar/processar a fila de respostas negativas.
+
+## Endpoints
+
+| Método | Path | Descrição |
+|--------|------|-----------|
+| `POST` | `/conversation/dislike` | Marcar a última resposta do agente como negativa |
+| `GET` | `/negative-messages` | Listar respostas negativas |
+| `PUT` | `/negative-messages` | Atualizar status de uma resposta negativa |
+| `DELETE` | `/negative-messages` | Remover uma resposta negativa |
+
+## Registrar dislike
+
+```bash
+curl -X POST https://api.chatvolt.ai/conversation/dislike \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "conversationId": "conv_abc123" }'
+```
+
+A API localiza a última mensagem do agente na conversa e registra a avaliação negativa (quando o agente tem o log de respostas negativas habilitado).
+
+```json
+{ "success": true }
+```
+
+## Listar respostas negativas
+
+```bash
+curl "https://api.chatvolt.ai/negative-messages?status=PENDING&limit=20" \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY"
+```
+
+### Query
+
+| Parâmetro | Descrição |
+|-----------|-----------|
+| `status` | Status da resposta negativa |
+| `agentId` | Filtrar por agente |
+| `type` | `no_answer`, `with_answer` ou `all` |
+| `startDate` / `endDate` | Intervalo de criação (ISO 8601) |
+| `limit` | Itens por página (máximo 100) |
+| `cursor` | Cursor da próxima página |
+
+### Resposta
+
+```json
+{
+  "data": [
+    {
+      "id": "neg_abc123",
+      "agentId": "agent_abc123",
+      "conversationId": "conv_abc123",
+      "agentAnswer": "Resposta que o cliente avaliou como ruim",
+      "status": "PENDING",
+      "createdAt": "2026-11-02T09:30:00.000Z"
+    }
+  ],
+  "hasMore": false,
+  "nextCursor": null,
+  "totalCount": 1
+}
+```
+
+## Atualizar status
+
+```bash
+curl -X PUT https://api.chatvolt.ai/negative-messages \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "id": "neg_abc123", "status": "RESOLVED" }'
+```
+
+```json
+{ "success": true, "data": { "id": "neg_abc123", "status": "RESOLVED" } }
+```
+
+## Remover
+
+```bash
+curl -X DELETE https://api.chatvolt.ai/negative-messages \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "id": "neg_abc123" }'
+```
+
+## Dicas
+
+- O dislike só gera registro se o agente tiver `logNegativeMessages` habilitado.
+- Use a fila para revisar respostas ruins e melhorar prompt, datastore ou tools.

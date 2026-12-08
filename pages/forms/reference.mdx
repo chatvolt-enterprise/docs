@@ -1,0 +1,94 @@
+---
+title: 'Formulários'
+description: 'Crie formulários conversacionais ou tradicionais, liste formulários publicados e consulte as respostas recebidas.'
+---
+
+Formulários coletam dados do cliente usando uma configuração de campos, com agente próprio para preencher os dados conversacionalmente.
+
+## Endpoints
+
+| Método | Path | Descrição |
+|--------|------|-----------|
+| `GET` | `/forms` | Listar formulários |
+| `POST` | `/forms` | Criar formulário |
+| `GET` | `/forms/{formId}/submissions` | Listar respostas |
+| `POST` | `/forms/{formId}/chat` | Conversar com o formulário (público) |
+
+## Listar
+
+```bash
+curl "https://api.chatvolt.ai/forms?published=true" \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY"
+```
+
+Sem `published=true`, retorna todos os formulários da organização. Com o filtro, apenas os que possuem `publishedConfig`.
+
+## Criar formulário
+
+```bash
+curl -X POST https://api.chatvolt.ai/forms \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Cadastro de interesse",
+    "type": "conversational",
+    "draftConfig": {
+      "overview": "Coleta de dados para contato comercial",
+      "startScreen": {
+        "title": "Vamos começar",
+        "description": "Responda algumas perguntas",
+        "cta": { "label": "Iniciar" }
+      },
+      "endScreen": {
+        "cta": { "label": "Falar com vendas", "url": "https://exemplo.com" },
+        "successMessage": "Obrigado!"
+      },
+      "fields": [
+        { "id": "f1", "name": "nome", "type": "name", "required": true },
+        { "id": "f2", "name": "email", "type": "email", "required": true },
+        { "id": "f3", "name": "telefone", "type": "phoneNumber", "required": true }
+      ],
+      "schema": {}
+    }
+  }'
+```
+
+### Campos de `draftConfig`
+
+| Campo | Descrição |
+|-------|-----------|
+| `overview` | Contexto do formulário (até 750 caracteres) |
+| `fields` | Campos coletados (ver tipos abaixo) |
+| `startScreen` | Tela inicial (`title` até 50, `description` até 250, `cta.label`) |
+| `endScreen` | Tela final (`successMessage`, `cta.label`/`url`/`target`) |
+| `webhook` | URL que recebe as respostas |
+| `schema` | JSON Schema gerado a partir de `fields` |
+
+### Tipos de campo
+
+`text`, `name`, `number`, `multiple_choice` (`choices`), `select` (`options`), `textArea`, `file`, `email`, `phoneNumber`.
+
+Todo campo precisa de `id`, `name` (mínimo 3 caracteres, único) e `required`.
+
+## Listar respostas
+
+```bash
+curl "https://api.chatvolt.ai/forms/{formId}/submissions?offset=0&limit=100" \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY"
+```
+
+```json
+{
+  "submissions": [
+    { "id": "sub_abc123", "status": "COMPLETED", "createdAt": "2026-12-01T10:00:00.000Z" }
+  ],
+  "total": 1
+}
+```
+
+## Dicas
+
+- Ao criar o formulário, a API cria um **agente oculto** com uma tool `form` vinculada.
+- O tipo do formulário é `conversational` ou `traditional`.
+- Para publicar, use o dashboard; a API expõe apenas a configuração de rascunho/publicada.
+- A conversa pública está em [Chat do Formulário](/pages/forms/chat).

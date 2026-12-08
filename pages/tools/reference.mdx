@@ -1,0 +1,97 @@
+---
+title: 'Tools: Execução e Cópia'
+description: 'Inspecione chamadas de tools HTTP, copie tools entre agentes e valide endpoints antes de criar uma tool.'
+---
+
+Operações de desenvolvimento e diagnóstico de tools.
+
+## Endpoints
+
+| Método | Path | Descrição |
+|--------|------|-----------|
+| `GET` | `/tools/calls/{toolCallId}` | Inspecionar uma chamada de tool HTTP |
+| `POST` | `/tools/copy` | Copiar tool(s) para outro agente |
+| `POST` | `/tools/http-tool/validator` | Testar um endpoint HTTP |
+| `DELETE` | `/tool-call-counts/{toolId}` | Zerar contadores de chamadas da tool |
+
+## Inspecionar chamada
+
+```bash
+curl "https://api.chatvolt.ai/tools/calls/{toolCallId}?view=true" \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY"
+```
+
+Sem `view`, retorna o registro JSON. Com `view`, retorna o payload formatado (resposta da API externa já parseada).
+
+## Copiar tool
+
+```bash
+curl -X POST https://api.chatvolt.ai/tools/copy \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "toolId": "tool_abc123",
+    "targetAgentId": "agent_dest123"
+  }'
+```
+
+Para copiar todas as tools de um agente, envie `agentId` em vez de `toolId`:
+
+```json
+{ "agentId": "agent_origem123", "targetAgentId": "agent_dest123" }
+```
+
+Resposta (`201`):
+
+```json
+{ "success": true, "newTools": [] }
+```
+
+## Validar endpoint HTTP
+
+```bash
+curl -X POST https://api.chatvolt.ai/tools/http-tool/validator \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "url": "https://api.exemplo.com/pedidos/1",
+    "method": "GET",
+    "headers": { "Authorization": "Bearer ..." },
+    "mapping": {}
+  }'
+```
+
+### Parâmetros
+
+| Campo | Tipo | Obrigatório | Descrição |
+|-------|------|:-----------:|-----------|
+| `url` | string (URL) | ✓ | Endpoint a testar |
+| `method` | string |  | `GET`, `POST`, `PUT`, `DELETE` ou `PATCH` (padrão `GET`) |
+| `headers` | object |  | Headers enviados na chamada |
+| `body` | object |  | Corpo JSON (POST/PUT/etc.) |
+| `mapping` | object |  | Mapeamento dos campos da resposta |
+
+### Resposta
+
+```json
+{
+  "status": 200,
+  "data": { "...": "dados mapeados" },
+  "availableFields": { "...": "estrutura disponível para mapear" }
+}
+```
+
+Timeouts de 25 segundos retornam `408`.
+
+## Zerar contadores
+
+```bash
+curl -X DELETE https://api.chatvolt.ai/tool-call-counts/{toolId} \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY"
+```
+
+## Dicas
+
+- O validador **executa** a chamada real; use dados de teste.
+- `availableFields` ajuda a montar o `mapping` da tool HTTP.
+- Para CRUD das tools do agente, veja [Tools do Agente](/pages/agents/tools).

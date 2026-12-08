@@ -6,9 +6,16 @@ openapi: 'GET /datastores/list'
 ## Request
 
 ```bash
-curl -X GET https://api.chatvolt.ai/datastores/list \
+curl "https://api.chatvolt.ai/datastores/list?offset=0&limit=20" \
   -H "Authorization: Bearer $CHATVOLT_API_KEY"
 ```
+
+### Parâmetros
+
+| Parâmetro | Descrição |
+|-----------|-----------|
+| `offset` | Registros a pular (padrão 0) |
+| `limit` | Registros por página (padrão 20, máximo 100) |
 
 ## Resposta
 
@@ -16,20 +23,22 @@ curl -X GET https://api.chatvolt.ai/datastores/list \
 {
   "data": [
     {
-      "id": "ds_abc123",
+      "id": "ds_abc123_v3",
       "name": "Base de Conhecimento",
-      "description": "Documentos da empresa",
-      "documentCount": 42,
-      "createdAt": "2026-07-23T10:00:00Z"
+      "type": "qdrant",
+      "_count": { "datasources": 12 }
     }
   ],
-  "success": true,
-  "error": null
+  "pagination": {
+    "total": 1,
+    "offset": 0,
+    "limit": 20,
+    "count": 1
+  }
 }
 ```
 
 ## Dicas
 
-- Use este endpoint para popular o seletor de datastores no seu app antes de vincular a um agente.
-- Monitore `documentCount` das bases para detectar bases vazias ou sincronizações travadas.
-- A resposta é resumida: detalhes completos de cada base vêm via `GET /datastores/{id}`.
+- Use `GET /datastores/{id}` para trazer as fontes de um datastore.
+- A listagem ordena por `updatedAt` decrescente.

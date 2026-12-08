@@ -3,7 +3,7 @@ title: 'Introdução'
 description: 'Introdução à API do Chatvolt: visão geral dos principais recursos, agentes de IA, canais suportados e como começar a integrar sua aplicação.'
 ---
 
-A API do Chatvolt permite que você integre seus sistemas com Agentes de IA, gerencie conversas, contatos, bases de conhecimento e muito mais.
+A API do Chatvolt permite integrar seus sistemas com Agentes de IA, conversas, contatos, bases de conhecimento, CRM e canais como WhatsApp, Telegram e Instagram.
 
 ## URL Base
 
@@ -13,46 +13,49 @@ https://api.chatvolt.ai
 
 ## Formato das Requisições
 
-Todas as requisições devem usar o header `Content-Type: application/json`.
+Envie o corpo em JSON com `Content-Type: application/json`:
 
 ```bash
 curl -X GET https://api.chatvolt.ai/agents \
-  -H "Authorization: Bearer SUA_CHAVE_API" \
-  -H "Content-Type: application/json"
+  -H "Authorization: Bearer SUA_CHAVE_API"
 ```
 
 ## Formato das Respostas
 
-As respostas seguem o formato:
+A resposta é o recurso em JSON, direto no corpo — não existe envelope `data`/`success`/`error`. Listagens retornam um array (ou um objeto com a lista e a paginação, quando o endpoint pagina):
 
 ```json
-{
-  "data": { ... },
-  "success": true,
-  "error": null
-}
-```
-
-Em caso de erro:
-
-```json
-{
-  "data": null,
-  "success": false,
-  "error": {
-    "message": "Descrição do erro",
-    "code": "ERROR_CODE"
+[
+  {
+    "id": "agent_abc123",
+    "name": "Atendimento",
+    "modelName": "gpt-4o-mini"
   }
+]
+```
+
+## Erros
+
+Erros de regra de negócio retornam o status HTTP correspondente e uma mensagem em texto no corpo:
+
+```
+403 Forbidden
+```
+
+Erros de validação de payload retornam `400` com um JSON:
+
+```json
+{
+  "error": "Invalid request body (validation failed)",
+  "details": { "...": "..." }
 }
 ```
+
+A tabela completa de status está em [Erros](/pages/errors).
 
 ## Autenticação
 
 Todas as requisições exigem autenticação via **Bearer Token**. [Saiba como obter sua chave](/pages/authentication).
-
-## Rate Limits
-
-A API possui limites de requisição para garantir estabilidade. [Veja detalhes](/pages/errors).
 
 ## Próximos Passos
 

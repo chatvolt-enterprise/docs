@@ -3,7 +3,7 @@ title: 'Listar Mensagens'
 openapi: 'GET /conversation/{conversationId}/messages/{count}'
 ---
 
-Recupera o histórico de mensagens de uma conversa.
+Recupera as mensagens mais recentes de uma conversa, com paginação por cursor.
 
 ## Request
 
@@ -17,33 +17,48 @@ curl -X GET https://api.chatvolt.ai/conversation/{conversationId}/messages/50 \
 | Parâmetro | Local | Descrição |
 |-----------|-------|-----------|
 | `conversationId` | path | ID da conversa |
-| `count` | path | Número de mensagens a retornar (máx: 100) |
+| `count` | path | Mensagens por página (padrão 2, máximo 1000) |
+| `cursor` | query | ID da mensagem mais antiga da página anterior |
 
 ## Resposta
 
 ```json
 {
-  "data": [
+  "id": "conv_abc123",
+  "status": "UNRESOLVED",
+  "isAiEnabled": true,
+  "agentId": "agent_abc123",
+  "messages": [
     {
       "id": "msg_001",
-      "role": "user",
-      "content": "Qual o horário?",
-      "createdAt": "2026-07-23T10:00:00Z"
+      "text": "Qual o horário?",
+      "from": "user",
+      "read": true,
+      "eval": null,
+      "attachments": [],
+      "createdAt": "2026-12-08T10:00:00.000Z"
     },
     {
       "id": "msg_002",
-      "role": "assistant",
-      "content": "Funcionamos das 9h às 18h.",
-      "createdAt": "2026-07-23T10:00:01Z"
+      "text": "Funcionamos das 9h às 18h.",
+      "from": "agent",
+      "read": true,
+      "eval": null,
+      "attachments": [],
+      "createdAt": "2026-12-08T10:00:01.000Z"
     }
-  ],
-  "success": true,
-  "error": null
+  ]
 }
 ```
 
+As mensagens vêm em ordem decrescente (mais recentes primeiro).
+
+## Paginação
+
+Quando há mais mensagens, a resposta inclui o header `X-Next-Cursor` com o ID da mensagem mais antiga da página. Envie esse valor em `cursor` para buscar a próxima página.
+
 ## Dicas
 
-- `count` é o número de mensagens mais recentes retornadas, com **máximo de 100** por chamada.
-- Para conversas longas, faça chamadas paginadas (contagens menores) em vez de buscar tudo de uma vez.
-- Use `role` para diferenciar mensagens do usuário (`user`), do agente (`assistant`) e de sistema.
+- `count` é limitado a **1000** por página; valores maiores são truncados.
+- `from` indica a origem: `user`, `agent`, `human` ou `system`.
+- Mensagens internas de resposta suprimida não são retornadas.

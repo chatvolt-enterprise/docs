@@ -1,6 +1,6 @@
 ---
 title: 'Criar Agente'
-description: 'Crie um novo agente de IA no Chatvolt configurando nome, modelo LLM, prompt de sistema, temperatura e ferramentas para uso via API.'
+description: 'Crie um agente de IA no Chatvolt com descrição, prompt de sistema, modelo, temperatura e tools.'
 openapi: 'POST /agents'
 ---
 
@@ -13,10 +13,12 @@ curl -X POST https://api.chatvolt.ai/agents \
   -H "Authorization: Bearer $CHATVOLT_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
-    "name": "Meu Agente",
+    "name": "Atendimento",
     "description": "Agente de suporte ao cliente",
-    "modelName": "gpt-4o",
-    "temperature": 0.7
+    "systemPrompt": "Você é um atendente simpático e objetivo.",
+    "modelName": "gpt_4o_mini",
+    "temperature": 0.3,
+    "handle": "atendimento"
   }'
 ```
 
@@ -24,31 +26,41 @@ curl -X POST https://api.chatvolt.ai/agents \
 
 | Campo | Tipo | Obrigatório | Descrição |
 |-------|------|:-----------:|-----------|
-| `name` | string | ✓ | Nome do agente |
-| `description` | string |  | Descrição |
-| `modelName` | string |  | Modelo de IA (padrão: configurado no plano) |
-| `temperature` | number |  | 0.0 a 1.0 |
+| `description` | string | ✓ | Descrição do agente |
+| `systemPrompt` | string | ✓ | Prompt de sistema (personalidade/instruções) |
+| `name` | string |  | Nome exibido |
+| `handle` | string |  | Identificador único (3–30 chars, `[a-zA-Z0-9_]`, sem `_` no início/fim) |
+| `modelName` | string |  | Modelo no formato do Chatvolt (ex.: `gpt_4o_mini`, `gpt_5_mini`) |
+| `temperature` | number |  | 0.0 a 1.0 (padrão 0.0) |
+| `promptType` | string |  | Tipo de prompt (padrão `customer_support`) |
+| `visibility` | string |  | `private` (padrão), `public` ou `unlisted` |
+| `contextSize` | string |  | Tamanho do contexto (padrão `regular`) |
+| `includeSources` | boolean |  | Incluir fontes nas respostas |
+| `useMarkdown` | boolean |  | Renderizar Markdown nas respostas |
+| `maxCreditsPerMonth` | number |  | Limite mensal de créditos |
+| `tools` | array |  | Tools criadas junto com o agente (mesmo formato de `POST /agents/{id}/tools`) |
 
 ## Resposta
 
+O agente é devolvido direto em JSON:
+
 ```json
 {
-  "data": {
-    "id": "agent_abc123",
-    "name": "Meu Agente",
-    "description": "Agente de suporte ao cliente",
-    "modelName": "gpt-4o",
-    "temperature": 0.7,
-    "createdAt": "2026-07-23T10:00:00Z"
-  },
-  "success": true,
-  "error": null
+  "id": "agent_abc123",
+  "name": "Atendimento",
+  "handle": "atendimento",
+  "description": "Agente de suporte ao cliente",
+  "systemPrompt": "Você é um atendente simpático e objetivo.",
+  "modelName": "gpt_4o_mini",
+  "temperature": 0.3,
+  "visibility": "private",
+  "createdAt": "2026-12-08T10:00:00.000Z"
 }
 ```
 
 ## Dicas
 
-- **Leve a chave da API no header `Authorization`** em todas as chamadas — sem ela a API retorna `401 Unauthorized`.
-- **`name` é opcional** — quando omitido, o Chatvolt gera um nome automaticamente. Crie primeiro com o mínimo e ajuste depois via `PATCH /agents/{id}`.
-- **`temperature` entre 0.0 e 1.0**: valores mais baixos deixam as respostas mais previsíveis; mais altos, mais criativas.
-- O `id` retornado (`agent_abc123`) é usado nos endpoints de conversa, query e atualização.
+- `description` e `systemPrompt` são obrigatórios; `name` omitido faz o Chatvolt gerar um nome.
+- `modelName` usa o enum do Chatvolt (`gpt_4o`, `gpt_4o_mini`, `gpt_5`, ...), não o nome comercial da OpenAI.
+- O `id` retornado é usado nos endpoints de query, tools e atualização.
+- Crie tools em `POST /agents/{id}/tools` ou diretamente no array `tools`.

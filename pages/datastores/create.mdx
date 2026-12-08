@@ -3,6 +3,8 @@ title: 'Criar Datastore'
 openapi: 'POST /datastores'
 ---
 
+Cria uma base de conhecimento (datastore).
+
 ## Request
 
 ```bash
@@ -10,28 +12,43 @@ curl -X POST https://api.chatvolt.ai/datastores \
   -H "Authorization: Bearer $CHATVOLT_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
+    "type": "qdrant",
     "name": "Base de Conhecimento",
-    "description": "Documentos da empresa"
+    "description": "Documentos da empresa",
+    "isPublic": false
   }'
 ```
 
+### Parâmetros
+
+| Campo | Tipo | Obrigatório | Descrição |
+|-------|------|:-----------:|-----------|
+| `type` | string | ✓ | `qdrant` ou `pinecone` |
+| `name` | string |  | Nome (gerado automaticamente se omitido) |
+| `description` | string |  | Descrição |
+| `isPublic` | boolean |  | Torna o datastore consultável sem autenticação |
+| `pluginName` | string |  | Nome do plugin (máx. 20) |
+| `pluginDescriptionForHumans` | string |  | Descrição para humanos (máx. 100) |
+| `pluginDescriptionForModel` | string |  | Descrição para o modelo (máx. 8000) |
+
 ## Resposta
+
+O datastore é devolvido direto em JSON:
 
 ```json
 {
-  "data": {
-    "id": "ds_abc123",
-    "name": "Base de Conhecimento",
-    "description": "Documentos da empresa",
-    "createdAt": "2026-07-23T10:00:00Z"
-  },
-  "success": true,
-  "error": null
+  "id": "ds_abc123_v3",
+  "type": "qdrant",
+  "name": "Base de Conhecimento",
+  "description": "Documentos da empresa",
+  "visibility": "private",
+  "createdAt": "2026-12-08T10:00:00.000Z"
 }
 ```
 
 ## Dicas
 
-- **Crie o datastore antes de indexar documentos** — o `id` retornado (`ds_...`) é usado nos endpoints de índice e query.
-- Dê nomes descritivos: o `name` aparece nos relatórios e na tela de configuração dos agentes.
-- Conecte o datastore a um agente depois para que ele use a base nas respostas.
+- O `id` retornado (`ds_..._v3`) é usado nos endpoints de fontes, query e vínculo com agentes.
+- A criação também gera uma **API key do datastore** para consulta pública (`GET /datastores/{id}/api-keys`).
+- O limite de datastores depende do plano da organização.
+- Depois de criar, adicione fontes em `POST /datasources` ([Fontes do Datastore](/pages/datastores/files)).

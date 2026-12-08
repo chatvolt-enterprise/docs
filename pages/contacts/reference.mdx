@@ -11,15 +11,20 @@ Contatos representam os usuários finais que interagem com seus agentes. Cada co
 |--------|------|-----------|
 | `GET` | `/contacts` | Listar contatos |
 | `POST` | `/contacts` | Criar contato |
-| `GET` | `/contacts/{id}` | Obter contato |
-| `PATCH` | `/contacts/{id}` | Atualizar contato |
+| `PUT` | `/contacts/{id}` | Atualizar contato |
 | `DELETE` | `/contacts/{id}` | Deletar contato |
 | `GET` | `/contacts/variables` | Listar variáveis de contato |
+| `POST` | `/contacts/variables` | Criar variável de contato |
+| `PUT` | `/contacts/variables` | Atualizar variável de contato |
+| `DELETE` | `/contacts/variables` | Remover variável de contato |
 | `GET` | `/contacts/available-variables` | Variáveis disponíveis |
 | `POST` | `/contacts/batch-create` | Criar contatos em lote |
+| `DELETE` | `/contacts/batch-delete` | Remover contatos por ID |
+| `DELETE` | `/contacts/bulk-delete-by-filter` | Remover contatos por filtro |
 | `POST` | `/contacts/merge` | Mesclar contatos duplicados |
-| `GET` | `/contacts/export` | Exportar contatos |
+| `POST` | `/contacts/export` | Exportar contatos (Excel) |
 | `POST` | `/contacts/import-csv` | Importar contatos por CSV |
+| `GET` | `/contacts/ctwa-ads` | Origens de anúncios CTWA |
 
 ## Exemplo: Criar Contato
 
@@ -28,8 +33,18 @@ curl -X POST https://api.chatvolt.ai/contacts \
   -H "Authorization: Bearer $CHATVOLT_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
+    "firstName": "João",
+    "lastName": "Silva",
     "email": "joao@exemplo.com",
-    "name": "João Silva",
-    "phone": "5511988887777"
+    "phoneNumber": "5511988887777"
   }'
 ```
+
+## Recursos relacionados
+
+<CardGroup cols={2}>
+  <Card title="Em lote" icon="layer-group" href="/pages/contacts/batch">Criar e remover em massa</Card>
+  <Card title="Importar/Exportar" icon="file-arrow-down" href="/pages/contacts/import-export">CSV e Excel</Card>
+  <Card title="Mesclar" icon="code-merge" href="/pages/contacts/merge">Unir contatos duplicados</Card>
+  <Card title="CTWA" icon="bullhorn" href="/pages/contacts/ctwa-ads">Origens de anúncios</Card>
+</CardGroup>

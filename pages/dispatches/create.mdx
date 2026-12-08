@@ -3,6 +3,8 @@ title: 'Criar Disparo'
 openapi: 'POST /dispatches'
 ---
 
+Cria um disparo em massa vinculado a um agente e a uma ou mais listas de contatos.
+
 ## Request
 
 ```bash
@@ -11,9 +13,13 @@ curl -X POST https://api.chatvolt.ai/dispatches \
   -H "Content-Type: application/json" \
   -d '{
     "name": "Campanha Julho",
-    "channel": "whatsapp",
-    "message": "Olá! Temos uma promoção especial.",
-    "agentId": "agent_abc123"
+    "status": "PENDING",
+    "agentId": "agent_abc123",
+    "contactListIds": ["list_abc123"],
+    "exclusionContactListIds": ["list_def456"],
+    "templateMessage": "{\"name\":\"boas_vindas\",\"lang\":\"pt_BR\"}",
+    "interval": 30,
+    "apiType": "MM_LITE"
   }'
 ```
 
@@ -21,29 +27,41 @@ curl -X POST https://api.chatvolt.ai/dispatches \
 
 | Campo | Tipo | Obrigatório | Descrição |
 |-------|------|:-----------:|-----------|
-| `name` | string |  | Nome da campanha |
-| `channel` | string |  | Canal (`whatsapp`, `telegram`, `email`) |
-| `message` | string |  | Texto da mensagem |
-| `agentId` | string |  | ID do agente para processar respostas |
+| `name` | string | ✓ | Nome do disparo |
+| `status` | string | ✓ | Status inicial do disparo |
+| `agentId` | string | ✓ | Agente que atende as respostas |
+| `contactListIds` | array | ✓ | Listas de contatos que receberão o disparo |
+| `exclusionContactListIds` | array |  | Listas excluídas |
+| `templateMessage` | string |  | Template do WhatsApp (JSON) |
+| `interval` | number |  | Intervalo entre envios em segundos (mínimo 15) |
+| `apiType` | string |  | `MM_LITE` (padrão) ou `CLOUD_API` |
+| `scheduledAt` | string |  | Data/hora de agendamento (ISO 8601) |
+| `crmScenarioId` / `crmStepId` | string |  | Cenário/etapa do CRM para os cards gerados |
+| `defaultAssigneeId` | string |  | Atendente padrão |
+| `defaultStatus` | string |  | Status padrão das conversas |
+| `defaultIsAiEnabled` | boolean |  | IA ligada por padrão |
+| `defaultTags` | array |  | Tags padrão |
+
+Também aceita `id` no corpo para **atualizar** um disparo existente.
 
 ## Resposta
 
+O disparo é devolvido em JSON (camelCase), incluindo `initialTotalCount`:
+
 ```json
 {
-  "data": {
-    "id": "dispatch_abc123",
-    "name": "Campanha Julho",
-    "channel": "whatsapp",
-    "status": "draft",
-    "createdAt": "2026-07-23T10:00:00Z"
-  },
-  "success": true,
-  "error": null
+  "id": "dispatch_abc123",
+  "name": "Campanha Julho",
+  "status": "PENDING",
+  "agentId": "agent_abc123",
+  "initialTotalCount": 1240,
+  "createdAt": "2026-12-08T10:00:00.000Z"
 }
 ```
 
 ## Dicas
 
-- O disparo nasce em **`draft`** — adicione os contatos e depois popule a fila com `populate-queue` para iniciar.
-- `channel` define o canal do envio; confirme que a integração do canal (Z-API, Twilio, etc.) está configurada na organização.
-- Com `agentId`, o agente processa respostas dos destinatários automaticamente.
+- As listas precisam pertencer à organização; caso contrário a API falha.
+- Se `scheduledAt` for enviado, a fila é populada na criação.
+- Depois de criar, use `POST /dispatches/{id}/populate-queue` para iniciar o disparo.
+- O total inicial já desconta os contatos das listas de exclusão.

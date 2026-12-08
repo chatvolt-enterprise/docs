@@ -1,0 +1,48 @@
+---
+title: 'Captura de Lead'
+description: 'Capture email e/ou telefone de um visitante em uma conversa do agente e notifique a organização.'
+---
+
+Endpoint público usado pelo widget para capturar os dados de contato do visitante em uma conversa existente. Não exige `Authorization`.
+
+## Request
+
+```bash
+curl -X POST https://api.chatvolt.ai/agents/{agentId}/capture \
+  -H "Content-Type: application/json" \
+  -d '{
+    "visitorId": "visitor_abc123",
+    "visitorEmail": "cliente@exemplo.com",
+    "phoneNumber": "5511988887777",
+    "conversationId": "conv_abc123"
+  }'
+```
+
+### Parâmetros
+
+| Campo | Tipo | Obrigatório | Descrição |
+|-------|------|:-----------:|-----------|
+| `visitorId` | string | ✓ | ID do visitante no widget |
+| `visitorEmail` | string |  | Email informado (obrigatório se não houver telefone) |
+| `phoneNumber` | string |  | Telefone informado (obrigatório se não houver email) |
+| `conversationId` | string |  | Conversa a vincular; vazio cria uma nova |
+
+É preciso enviar ao menos `visitorEmail` ou `phoneNumber`; caso contrário a API retorna `400`.
+
+## Resposta
+
+Retorna a conversa vinculada ao lead capturado:
+
+```json
+{
+  "id": "conv_abc123",
+  "visitorId": "visitor_abc123",
+  "organizationId": "org_abc123"
+}
+```
+
+## Dicas
+
+- O lead é gravado como contato da organização e vinculado à conversa.
+- A organização recebe um email de novo lead.
+- Use este endpoint em conjunto com `POST /agents/{id}/query` para montar o fluxo de captura no seu próprio widget.

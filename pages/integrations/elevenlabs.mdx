@@ -1,0 +1,23 @@
+---
+title: 'ElevenLabs'
+description: 'Liste as vozes disponíveis na conta ElevenLabs configurada na organização para uso em áudios do agente.'
+---
+
+Lista as vozes disponíveis na conta ElevenLabs da organização.
+
+## Request
+
+```bash
+curl https://api.chatvolt.ai/elevenlabs/voices \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY"
+```
+
+## Resposta
+
+Retorna a lista de vozes no formato da API do ElevenLabs (`voices` com `voice_id`, `name`, `labels` etc.).
+
+## Dicas
+
+- A chave da ElevenLabs é configurada na organização; sem ela a chamada falha.
+- Use o `voice_id` na configuração de áudio do agente.
+- A síntese de voz é feita pelo agente ao responder com áudio.

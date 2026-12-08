@@ -62,7 +62,7 @@ curl -X POST https://api.chatvolt.ai/twilio/{ownerPhone}/{contactPhone}/message 
 | `GET` | `/mercadolivre/get-products` | Listar produtos (legado) |
 | `GET` | `/mercadolivre/products` | Listar produtos |
 | `GET` | `/mercadolivre/products/count` | Contar produtos |
-| `POST` | `/mercadolivre/products/sync` | Sincronizar produtos do ML |
+| `GET` | `/mercadolivre/products/sync` | Sincronizar produtos do ML (SSE) |
 
 ### Listar Produtos
 
@@ -81,7 +81,7 @@ curl -X GET https://api.chatvolt.ai/mercadolivre/products/count \
 ### Sincronizar Produtos
 
 ```bash
-curl -X POST https://api.chatvolt.ai/mercadolivre/products/sync \
+curl -N https://api.chatvolt.ai/mercadolivre/products/sync \
   -H "Authorization: Bearer $CHATVOLT_API_KEY"
 ```
 
@@ -89,7 +89,7 @@ curl -X POST https://api.chatvolt.ai/mercadolivre/products/sync \
 
 ```json
 {
-  "data": [
+  "products": [
     {
       "id": "MLB123456",
       "title": "Produto Exemplo",
@@ -97,7 +97,16 @@ curl -X POST https://api.chatvolt.ai/mercadolivre/products/sync \
       "status": "active"
     }
   ],
-  "success": true,
-  "error": null
+  "total": 1,
+  "page": 1,
+  "perPage": 20
 }
 ```
+
+## Recursos relacionados
+
+<CardGroup cols={2}>
+  <Card title="Service Providers" icon="plug" href="/pages/integrations/service-providers">Configure Z-API, Zapper, Twilio e outros canais</Card>
+  <Card title="YouTube" icon="youtube" href="/pages/integrations/youtube">Vídeos, comentários e transcrições</Card>
+  <Card title="ElevenLabs" icon="microphone" href="/pages/integrations/elevenlabs">Vozes disponíveis</Card>
+</CardGroup>

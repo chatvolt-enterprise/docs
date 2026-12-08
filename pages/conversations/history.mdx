@@ -1,0 +1,46 @@
+---
+title: 'Histórico por Email'
+description: 'Liste as conversas de um contato em um agente, paginando por cursor, para reconstruir o histórico de atendimento.'
+---
+
+Lista as conversas de um contato (identificado por email) em um agente específico.
+
+## Request
+
+```bash
+curl "https://api.chatvolt.ai/conversations/history?email=cliente@exemplo.com&agentId=agent_abc123" \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY"
+```
+
+### Query
+
+| Parâmetro | Obrigatório | Descrição |
+|-----------|:-----------:|-----------|
+| `email` | ✓ | Email do contato |
+| `agentId` | ✓ | Agente cujas conversas serão listadas |
+| `cursor` |  | ID da última conversa para a próxima página |
+
+## Resposta
+
+```json
+{
+  "conversations": [
+    {
+      "id": "conv_abc123",
+      "unreadCount": 0,
+      "createdAt": "2026-11-01T10:00:00.000Z",
+      "updatedAt": "2026-11-02T09:30:00.000Z"
+    }
+  ],
+  "nextCursor": "conv_abc123",
+  "email": "cliente@exemplo.com",
+  "agentId": "agent_abc123"
+}
+```
+
+Quando não há mais páginas, `nextCursor` é `null`. Se o email não existir na organização, a lista vem vazia.
+
+## Dicas
+
+- O contato é localizado pelo email dentro da organização do agente.
+- Use o `id` da conversa com `GET /conversation/{conversationId}/messages/{count}` para carregar as mensagens.

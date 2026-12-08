@@ -1,97 +1,82 @@
 ---
 title: 'Erros e Rate Limits'
-description: 'Documentação completa dos códigos de erro HTTP, mensagens de resposta e limites de rate limit aplicados à API pública do Chatvolt.'
+description: 'Códigos de erro HTTP, formato das mensagens e limites de requisição aplicados pelos endpoints da API pública do Chatvolt.'
 ---
 
 ## Códigos HTTP
 
 | Código | Significado | O que fazer |
 |--------|-------------|-------------|
-| `200` | Sucesso | A requisição foi processada corretamente |
-| `202` | Aceito | A requisição foi aceita e será processada de forma assíncrona (callback) |
-| `400` | Requisição inválida | Verifique os parâmetros enviados |
-| `401` | Não autorizado | Chave de API ausente ou inválida |
-| `402` | Pagamento necessário | Limite de uso atingido ou recurso premium |
-| `403` | Proibido | Chave não tem permissão para este recurso |
+| `200` | Sucesso | A requisição foi processada |
+| `202` | Aceito | Processamento assíncrono aceito (ex.: query com `callbackURL`) |
+| `400` | Requisição inválida | Corrija os parâmetros ou o corpo enviado |
+| `401` | Não autorizado | Recurso não pertence à organização da chave |
+| `402` | Pagamento necessário | Limite de uso do plano atingido ou recurso premium |
+| `403` | Proibido | Chave ausente, inválida ou sem permissão |
 | `404` | Não encontrado | O recurso solicitado não existe |
-| `429` | Muitas requisições | Rate limit excedido. Aguarde e tente novamente |
+| `409` | Conflito | O recurso já existe ou está em um estado incompatível |
+| `429` | Muitas requisições | Rate limit do endpoint excedido. Aguarde e tente novamente |
 | `500` | Erro interno | Erro no servidor. Tente novamente mais tarde |
 
-## Formato de Erro
+## Formato do Erro
+
+Erros de negócio são devolvidos como **texto simples** no corpo, com o status HTTP indicando a causa:
+
+```http
+HTTP/1.1 404 Not Found
+Content-Type: text/plain
+
+NOT_FOUND
+```
+
+O `message` pode ser o código do erro (`NOT_FOUND`, `UNAUTHORIZED`, `INVALID_REQUEST`) ou uma descrição específica do endpoint.
+
+Falhas de validação do corpo/query retornam `400` em JSON:
 
 ```json
 {
-  "data": null,
-  "success": false,
-  "error": {
-    "message": "Descrição amigável do erro",
-    "code": "ERROR_CODE_INTERNO"
+  "error": "Invalid request body (validation failed)",
+  "details": {
+    "field": { "_errors": ["Mensagem de validação"] }
   }
 }
 ```
 
-### Exemplo: 401 Não Autorizado
+### Exemplo: 403 Forbidden
 
-```json
-{
-  "data": null,
-  "success": false,
-  "error": {
-    "message": "Chave de API inválida ou não fornecida",
-    "code": "UNAUTHORIZED"
-  }
-}
+O middleware de autenticação devolve `403` em texto simples quando a chave de API não foi enviada ou não existe:
+
+```http
+HTTP/1.1 403 Forbidden
+Content-Type: text/plain
+
+Forbidden
 ```
 
 ### Exemplo: 402 Pagamento Necessário
 
-```json
-{
-  "data": null,
-  "success": false,
-  "error": {
-    "message": "Limite de uso mensal atingido. Faça upgrade do seu plano.",
-    "code": "QUOTA_EXCEEDED"
-  }
-}
+Alguns endpoints exigem plano específico (ex.: criar card no CRM exige plano Pro):
+
+```http
+HTTP/1.1 402 Payment Required
+
+PREMIUM_FEATURE
 ```
 
 ## Rate Limits
 
-A API possui limites de requisição para garantir estabilidade para todos os clientes.
+Não há um limite global fixo por minuto/dia. O limite é aplicado por endpoint, quando necessário. Os limites atuais:
 
-| Limite | Padrão |
-|--------|--------|
-| Requisições por minuto | 60 requisições/min |
-| Requisições por dia | 10.000 requisições/dia |
-| Tamanho máximo do payload | 1 MB |
+| Endpoint | Limite |
+|----------|--------|
+| `GET /youtube/transcript` | 20 requisições por minuto por organização |
+| `POST /agents/generate-prompt` | Limite por organização (retorna `429` ao exceder) |
+| `POST /whatsapp/templates/validate-media` | Limite por organização (retorna `429` ao exceder) |
 
-### Headers de Rate Limit
-
-As respostas incluem headers informativos:
-
-```
-X-RateLimit-Limit: 60
-X-RateLimit-Remaining: 42
-X-RateLimit-Reset: 1625097600
-```
-
-### Quando exceder (HTTP 429)
-
-```json
-{
-  "data": null,
-  "success": false,
-  "error": {
-    "message": "Muitas requisições. Aguarde 30 segundos antes de tentar novamente.",
-    "code": "RATE_LIMIT_EXCEEDED",
-    "retryAfter": 30
-  }
-}
-```
+Ao exceder o limite, a resposta é `429` com a mensagem `RATE_LIMIT`.
 
 ### Boas Práticas
 
-- Implemente **retry com backoff exponencial** para erros 429 e 500
-- Use o header `Retry-After` para saber quanto tempo esperar
-- Faça requisições com **streaming** (`streaming: true`) para queries longas em vez de polling
+- Implemente **retry com backoff exponencial** para `429` e `500`
+- Para queries longas, use `streaming: true` (SSE) em vez de polling
+- Trate `202` quando usar `callbackURL`: o resultado chega por POST na URL informada

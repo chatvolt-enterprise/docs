@@ -1,0 +1,58 @@
+---
+title: 'Conversões (CTWA)'
+description: 'Envie eventos de conversão para o Meta Ads usando o ctwa_clid da conversa ou dados hasheados de contato.'
+---
+
+Envia eventos de conversão para o Meta Ads (CAPI) associados a uma conversa do WhatsApp, usando atribuição Click-to-WhatsApp (CTWA).
+
+## Request
+
+```bash
+curl -X POST https://api.chatvolt.ai/whatsapp/conversion-tracking \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "conversationId": "conv_abc123",
+    "eventName": "Purchase",
+    "value": 199.9,
+    "currency": "BRL",
+    "ctwa_clid": "ARAk..."
+  }'
+```
+
+### Parâmetros
+
+| Campo | Tipo | Obrigatório | Descrição |
+|-------|------|:-----------:|-----------|
+| `conversationId` | string | ✓* | Conversa que originou o evento |
+| `eventName` | string | ✓ | Nome do evento (`Purchase`, `Lead`, `CompleteRegistration`, etc.) |
+| `value` | number |  | Valor monetário (obrigatório para `Purchase`) |
+| `currency` | string |  | Moeda (ex.: `BRL`) |
+| `ctwa_clid` | string |  | ID do clique no anúncio; se omitido, usa a atribuição da conversa |
+| `phoneNumber` / `email` / `contactId` | string |  | Alternativas para localizar o contato |
+| `eventTime` | number/string |  | Momento do evento (epoch ou ISO 8601) |
+| `datasetId` / `pixelId` / `accessToken` | string |  | Sobrescrevem a configuração da organização |
+| `wabaId` / `businessAccountId` / `pageId` | string |  | Identificadores da Meta |
+
+Os mesmos valores também podem ser enviados pela query string.
+
+## Resposta
+
+```json
+{
+  "success": true,
+  "metaAccepted": true,
+  "attributionType": "ctwa_clid",
+  "hasCtwaClid": true,
+  "ctwaExpired": false,
+  "eventId": "ctwa_conv_abc123_Purchase",
+  "eventName": "Purchase"
+}
+```
+
+## Dicas
+
+- Se não houver `ctwa_clid`, a API tenta a atribuição mais recente da conversa/contato (janela de 7 dias, com correspondência estendida).
+- Sem `ctwa_clid`, telefone ou email hasheável, a resposta é `404`.
+- `Purchase` exige `value` maior que zero.
+- O `eventId` é determinístico por conversa + evento, evitando duplicidade no Meta.

@@ -1,0 +1,30 @@
+---
+title: 'Aprovações'
+description: 'Aprove a execução de uma tool HTTP pendente e devolva a resposta do agente ao cliente.'
+---
+
+Quando uma tool HTTP tem `withApproval: true`, o agente pausa a execução e cria uma aprovação. Este endpoint executa a tool e finaliza a resposta.
+
+## Request
+
+```bash
+curl -X POST https://api.chatvolt.ai/approvals/{approvalId} \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY"
+```
+
+O endpoint não recebe corpo. `{approvalId}` é o `id` da aprovação retornada na resposta do agente (`approvals` no `ChatResponse`).
+
+## Resposta
+
+```json
+{ "answer": "Pedido #12345 cancelado com sucesso." }
+```
+
+A resposta é o texto final do agente após a execução da tool aprovada.
+
+## Dicas
+
+- A aprovação é de uso único: executar remove o registro.
+- Só tools do tipo `http` podem ser aprovadas; outras retornam `501`.
+- A aprovação precisa pertencer à organização da chave.
+- Use `withApproval: true` na config da tool para ativar o fluxo ([Tools do Agente](/pages/agents/tools)).

@@ -1,0 +1,133 @@
+---
+title: 'Contatos dos Disparos'
+description: 'Gerencie listas de contatos de disparo, vincule listas a um disparo e calcule o total de destinatários.'
+---
+
+Listas de contatos alimentam os disparos. Cada lista pertence à organização e pode ser vinculada a um disparo (inclusive como lista de exclusão).
+
+## Endpoints
+
+| Método | Path | Descrição |
+|--------|------|-----------|
+| `GET` | `/dispatches/contacts` | Listar contatos de uma lista |
+| `POST` | `/dispatches/contacts` | Criar/atualizar contatos (individual ou em lote) |
+| `DELETE` | `/dispatches/contacts` | Remover contatos |
+| `GET` | `/dispatches/contacts/lists` | Listar listas |
+| `POST` | `/dispatches/contacts/lists` | Criar lista |
+| `POST` | `/dispatches/contacts/lists/from-filter` | Criar lista a partir de filtros do inbox |
+| `POST` | `/dispatches/contacts/link` | Vincular/desvincular lista a um disparo |
+| `POST` | `/dispatches/total-contacts` | Calcular total de destinatários |
+
+## Listar contatos de uma lista
+
+```bash
+curl "https://api.chatvolt.ai/dispatches/contacts?contactListId=list_abc123&offset=0&limit=100" \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY"
+```
+
+Também aceita `search` para filtrar por nome/telefone.
+
+## Criar contatos
+
+Individual:
+
+```bash
+curl -X POST https://api.chatvolt.ai/dispatches/contacts \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "João",
+    "phoneNumber": "5511988887777",
+    "contactListId": "list_abc123"
+  }'
+```
+
+Em lote (array):
+
+```bash
+curl -X POST https://api.chatvolt.ai/dispatches/contacts \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '[
+    { "name": "João", "phoneNumber": "5511988887777" },
+    { "name": "Maria", "phoneNumber": "5511977776666" }
+  ]'
+```
+
+No modo em lote, informe a lista pela query: `?contactListId=list_abc123`.
+
+## Vincular lista ao disparo
+
+```bash
+curl -X POST https://api.chatvolt.ai/dispatches/contacts/link \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "dispatchId": "dispatch_abc123",
+    "contactListId": "list_abc123",
+    "isExcluded": false
+  }'
+```
+
+Use `isExcluded: true` para excluir os contatos da lista do disparo.
+
+## Criar lista a partir de filtros
+
+```bash
+curl -X POST https://api.chatvolt.ai/dispatches/contacts/lists/from-filter \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Clientes inativos",
+    "filters": { "status": "RESOLVED", "startDate": "2026-01-01" }
+  }'
+```
+
+## Gerenciar listas
+
+| Método | Path | Descrição |
+|--------|------|-----------|
+| `GET` | `/dispatches/contacts/lists?offset=0&limit=100&search=` | Listar listas |
+| `POST` | `/dispatches/contacts/lists` | Criar lista (`{ "name": "..." }`) |
+| `PUT` | `/dispatches/contacts/lists` | Renomear lista (`{ "id": "...", "name": "..." }`) |
+| `DELETE` | `/dispatches/contacts/lists?id=...` | Remover lista |
+
+```bash
+curl -X POST https://api.chatvolt.ai/dispatches/contacts/lists \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "name": "Black Friday" }'
+```
+
+## Remover contato de uma lista
+
+```bash
+curl -X DELETE "https://api.chatvolt.ai/dispatches/contacts?contactId=contact_abc123" \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY"
+```
+
+```json
+{ "message": "Contact deleted successfully." }
+```
+
+## Calcular destinatários
+
+```bash
+curl -X POST https://api.chatvolt.ai/dispatches/total-contacts \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "contactListIds": ["list_abc123"],
+    "exclusionContactListIds": ["list_def456"]
+  }'
+```
+
+```json
+{ "totalContacts": 1240 }
+```
+
+## Dicas
+
+- Depois de montar as listas, chame `POST /dispatches/{id}/populate-queue` para iniciar o disparo.
+- `isExcluded` é avaliado no cálculo final de destinatários.
+- Telefones devem incluir DDI.

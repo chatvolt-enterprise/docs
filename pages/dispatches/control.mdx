@@ -1,0 +1,51 @@
+---
+title: 'Controlar Disparos'
+description: 'Consulte logs, repita envios com falha e interrompa disparos em andamento.'
+---
+
+Acompanhe e controle a execução de um disparo.
+
+## Endpoints
+
+| Método | Path | Descrição |
+|--------|------|-----------|
+| `GET` | `/dispatches/{id}/logs` | Listar logs de envio |
+| `POST` | `/dispatches/{id}/retry` | Reenviar mensagens com falha |
+| `POST` | `/dispatches/{id}/stop` | Interromper o disparo |
+
+## Logs
+
+```bash
+curl "https://api.chatvolt.ai/dispatches/{dispatchId}/logs" \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY"
+```
+
+Retorna os logs do disparo com o status de entrega de cada contato.
+
+## Reenviar falhas
+
+```bash
+curl -X POST https://api.chatvolt.ai/dispatches/{dispatchId}/retry \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "now": "2026-12-08T12:00:00.000Z" }'
+```
+
+O `now` é obrigatório e define o horário de referência do reenvio.
+
+Logs de entrega **ambígua** (a mensagem pode ter chegado ao contato) não são reenviados automaticamente, para evitar duplicidade.
+
+## Interromper
+
+```bash
+curl -X POST https://api.chatvolt.ai/dispatches/{dispatchId}/stop \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY"
+```
+
+Retorna o disparo atualizado com o novo status.
+
+## Dicas
+
+- Consulte `GET /dispatches` para acompanhar contadores e status do disparo.
+- Depois de interromper, use `POST /dispatches/{id}/populate-queue` para retomar a fila quando fizer sentido.
+- O reenvio reaproveita a fila do disparo e respeita o intervalo configurado.

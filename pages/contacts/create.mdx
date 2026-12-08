@@ -1,5 +1,6 @@
 ---
 title: 'Criar Contato'
+description: 'Crie um contato na organização com email, telefone, nome e identificador externo.'
 openapi: 'POST /contacts'
 ---
 
@@ -10,9 +11,11 @@ curl -X POST https://api.chatvolt.ai/contacts \
   -H "Authorization: Bearer $CHATVOLT_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
+    "firstName": "João",
+    "lastName": "Silva",
     "email": "joao@exemplo.com",
-    "name": "João Silva",
-    "phone": "5511988887777"
+    "phoneNumber": "5511988887777",
+    "userId": "cliente_123"
   }'
 ```
 
@@ -20,30 +23,49 @@ curl -X POST https://api.chatvolt.ai/contacts \
 
 | Campo | Tipo | Obrigatório | Descrição |
 |-------|------|:-----------:|-----------|
-| `email` | string |  | Email do contato |
-| `name` | string |  | Nome completo |
-| `phone` | string |  | Telefone (com DDI) |
-| `organizationName` | string |  | Empresa |
-| `notes` | string |  | Observações |
+| `firstName` | string |  | Nome do contato |
+| `lastName` | string |  | Sobrenome |
+| `email` | string |  | Email válido (string vazia vira `null`) |
+| `phoneNumber` | string |  | Telefone; é normalizado para E.164 sem `+` |
+| `userId` | string |  | Identificador externo no seu sistema |
+| `conversationId` | string |  | Vincula o contato a uma conversa existente |
+
+Envie ao menos um identificador (email, telefone ou userId).
 
 ## Resposta
 
+O contato é devolvido direto em JSON:
+
 ```json
 {
-  "data": {
+  "id": "contact_abc123",
+  "email": "joao@exemplo.com",
+  "phoneNumber": "5511988887777",
+  "firstName": "João",
+  "lastName": "Silva",
+  "externalId": "cliente_123",
+  "createdAt": "2026-12-08T10:00:00.000Z"
+}
+```
+
+## Duplicidade
+
+Se já existir contato com o mesmo email ou telefone, a API responde `409` e devolve o contato existente:
+
+```json
+{
+  "message": "Contact with this email or phone number already exists",
+  "existingContact": {
     "id": "contact_abc123",
-    "email": "joao@exemplo.com",
-    "name": "João Silva",
-    "phone": "5511988887777",
-    "createdAt": "2026-07-23T10:00:00Z"
-  },
-  "success": true,
-  "error": null
+    "firstName": "João",
+    "phoneNumber": "5511988887777",
+    "email": "joao@exemplo.com"
+  }
 }
 ```
 
 ## Dicas
 
-- **`phone` com DDI sem `+`** (ex.: `5511988887777`) — é o formato usado para casar com conversas do WhatsApp.
-- O `contactId` retornado pode ser passado em `POST /agents/{id}/query` para identificar o cliente no atendimento.
-- Contatos são deduplicados por e-mail/telefone: se já existir, a resposta retorna o contato existente com os dados atualizados.
+- **`phoneNumber` com DDI** (ex.: `5511988887777`) — é o formato usado para casar com conversas do WhatsApp.
+- O `id` retornado pode ser passado em `POST /agents/{id}/query` via `contactId`.
+- Para atualizar um contato existente, use `PUT /contacts/{id}`.

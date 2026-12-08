@@ -3,7 +3,7 @@ title: 'Deletar Conversa'
 openapi: 'DELETE /conversation/{conversationId}'
 ---
 
-<Warning>A deleção é permanente. Todas as mensagens da conversa serão perdidas.</Warning>
+<Warning>A deleção é permanente. Mensagens, anexos e histórico da conversa são removidos.</Warning>
 
 ## Request
 
@@ -16,17 +16,15 @@ curl -X DELETE https://api.chatvolt.ai/conversation/{conversationId} \
 
 ```json
 {
-  "data": {
-    "id": "conv_abc123",
-    "deleted": true
-  },
   "success": true,
-  "error": null
+  "message": "Conversation deleted.",
+  "conversationId": "conv_abc123",
+  "channel": "whatsapp"
 }
 ```
 
 ## Dicas
 
-- **A deleção é permanente** — mensagens, anexos e histórico da conversa somem sem recuperação.
-- Confirme em duas etapas no seu fluxo (ex.: input com "DELETAR") antes de chamar o endpoint.
-- Prefira arquivar ou resolver (`POST set-status` com `resolved`) quando precisar apenas tirar a conversa da fila de atendimento.
+- **A deleção é permanente** e também remove os arquivos enviados na conversa do S3.
+- A conversa precisa pertencer à organização da chave (`401` caso contrário).
+- Prefira `set-status` com status resolvido quando quiser apenas tirar a conversa da fila de atendimento.

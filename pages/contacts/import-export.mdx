@@ -1,0 +1,72 @@
+---
+title: 'Importar e Exportar Contatos'
+description: 'Importe contatos de um CSV (multipart) e exporte a base filtrada em uma planilha Excel.'
+---
+
+Importação de CSV e exportação em Excel.
+
+## Endpoints
+
+| Método | Path | Descrição |
+|--------|------|-----------|
+| `POST` | `/contacts/import-csv` | Importar contatos de um CSV (`multipart/form-data`) |
+| `POST` | `/contacts/export` | Exportar contatos filtrados em `.xlsx` |
+
+## Importar CSV
+
+```bash
+curl -X POST https://api.chatvolt.ai/contacts/import-csv \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY" \
+  -F 'file=@contatos.csv' \
+  -F 'columnMapping={"firstName":"Nome","phoneNumber":"Telefone","email":"Email"}' \
+  -F 'excludedRowIndexes=[]'
+```
+
+### Campos do formulário
+
+| Campo | Tipo | Obrigatório | Descrição |
+|-------|------|:-----------:|-----------|
+| `file` | arquivo | ✓ | CSV de até 30 MB |
+| `columnMapping` | JSON (string) | ✓ | Mapa entre campo do contato e coluna do CSV |
+| `excludedRowIndexes` | JSON (string) |  | Índices de linhas a ignorar (base zero) |
+
+O `columnMapping` precisa mapear obrigatoriamente `firstName` e `phoneNumber`; `email` é opcional. O telefone deve incluir DDI válido.
+
+### Resposta
+
+```json
+{
+  "message": "120 contacts imported successfully, 8 duplicates skipped.",
+  "createdCount": 120,
+  "skippedCount": 8,
+  "totalProcessed": 128,
+  "excludedCount": 0
+}
+```
+
+Linhas inválidas retornam `422` com a lista de erros por linha.
+
+## Exportar Excel
+
+```bash
+curl -X POST https://api.chatvolt.ai/contacts/export \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "search": "cliente",
+    "hasPhone": "true",
+    "startDate": "2026-01-01",
+    "endDate": "2026-12-31"
+  }' \
+  -o contatos.xlsx
+```
+
+Aceita os mesmos filtros da listagem (`search`, `tags`, `tagMode`, `crmScenario`, `crmStep`, `conversationStatus`, `agent`, `priority`, `startDate`, `endDate`, `hasEmail`, `hasPhone`, `adSourceId`, `channel`, `assigneeId`, `createdById` e `variables`).
+
+A resposta é o binário `contacts.xlsx` (`Content-Type: application/vnd.openxmlformats-officedocument.spreadsheetml.sheet`).
+
+## Dicas
+
+- A importação deduplica por telefone dentro da organização.
+- Linhas com email inválido são importadas sem email (quando o restante é válido).
+- A exportação respeita o escopo de visualização do usuário/chave.

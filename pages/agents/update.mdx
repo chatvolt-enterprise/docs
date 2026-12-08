@@ -3,6 +3,8 @@ title: 'Atualizar Agente'
 openapi: 'PATCH /agents/{id}'
 ---
 
+Atualiza parcialmente um agente. Envie apenas os campos que devem mudar.
+
 ## Request
 
 ```bash
@@ -17,31 +19,33 @@ curl -X PATCH https://api.chatvolt.ai/agents/{agentId} \
 
 ### Parâmetros
 
+Aceita os mesmos campos de `POST /agents`, todos opcionais: `name`, `description`, `systemPrompt`, `handle`, `modelName`, `temperature`, `visibility`, `promptType`, `contextSize`, `includeSources`, `useMarkdown`, `maxCreditsPerMonth`, `tools`, entre outros.
+
 | Campo | Tipo | Descrição |
 |-------|------|-----------|
 | `name` | string | Novo nome |
 | `description` | string | Nova descrição |
-| `modelName` | string | Modelo de IA |
+| `systemPrompt` | string | Novo prompt de sistema |
+| `modelName` | string | Modelo (enum do Chatvolt, ex.: `gpt_4o_mini`) |
 | `temperature` | number | Temperatura (0.0 a 1.0) |
-| `visibility` | string | `private` ou `public` |
+| `visibility` | string | `private`, `public` ou `unlisted` |
 
 ## Resposta
 
+Retorna o agente atualizado em JSON:
+
 ```json
 {
-  "data": {
-    "id": "agent_abc123",
-    "name": "Agente de Vendas",
-    "temperature": 0.5,
-    "updatedAt": "2026-07-23T14:00:00Z"
-  },
-  "success": true,
-  "error": null
+  "id": "agent_abc123",
+  "name": "Agente de Vendas",
+  "temperature": 0.5,
+  "updatedAt": "2026-12-08T14:00:00.000Z"
 }
 ```
 
 ## Dicas
 
-- **`PATCH` é parcial**: envie apenas os campos que quer alterar — os demais permanecem intactos.
-- Use `visibility: "public"` com cuidado: agentes públicos podem ser invocados sem autenticação externa pelo embed.
-- Ajuste `temperature` em passos pequenos (0.1) e teste as respostas — mudanças bruscas mudam o tom do atendimento.
+- **`PATCH` é parcial**: os campos omitidos permanecem como estão.
+- `modelName` usa o enum interno (`gpt_4o`, `gpt_4o_mini`, `gpt_5`, ...), não o nome comercial.
+- Ajuste `temperature` em passos pequenos (0.1) e valide as respostas do agente.
+- Para trocar tools, prefira os endpoints de `/agents/{id}/tools`.

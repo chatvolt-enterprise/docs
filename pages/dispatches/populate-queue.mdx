@@ -3,7 +3,7 @@ title: 'Popular Fila do Disparo'
 openapi: 'POST /dispatches/{id}/populate-queue'
 ---
 
-Após configurar o disparo e adicionar contatos, use este endpoint para popular a fila de envio.
+Cria/repovoa a fila de envio do disparo e inicia o processamento.
 
 ## Request
 
@@ -12,22 +12,16 @@ curl -X POST https://api.chatvolt.ai/dispatches/{dispatchId}/populate-queue \
   -H "Authorization: Bearer $CHATVOLT_API_KEY"
 ```
 
+O endpoint não recebe corpo.
+
 ## Resposta
 
 ```json
-{
-  "data": {
-    "id": "dispatch_abc123",
-    "queueSize": 150,
-    "status": "queued"
-  },
-  "success": true,
-  "error": null
-}
+{ "message": "Dispatch queue populated successfully." }
 ```
 
 ## Dicas
 
-- **Só use após adicionar os contatos** ao disparo — a fila é montada a partir deles.
-- O `queueSize` retornado mostra quantos envios serão feitos; confira antes de disparar em massa.
-- Depois de `queued`, o envio roda em background — acompanhe o progresso via `GET /dispatches`.
+- A chamada é **idempotente**: repetir repovoa a fila sem notificar novamente a organização.
+- O disparo precisa pertencer à organização (`404` caso contrário).
+- Depois de iniciado, acompanhe com `GET /dispatches/{id}/logs` e `GET /dispatches`.

@@ -14,7 +14,7 @@ Artefatos são conteúdos gerados pelos agentes (imagens, documentos, relatório
 | `GET` | `/artifacts/{id}` | Obter artefato |
 | `PUT` | `/artifacts/{id}` | Atualizar artefato |
 | `DELETE` | `/artifacts/{id}` | Deletar artefato |
-| `POST` | `/artifacts/search` | Buscar artefatos |
+| `GET` | `/artifacts/search` | Buscar artefatos |
 | `GET` | `/artifacts/media` | Listar mídias |
 | `POST` | `/artifacts/media/upload` | Upload de mídia |
 | `DELETE` | `/artifacts/media/{id}` | Deletar mídia |
@@ -27,7 +27,7 @@ Artefatos são conteúdos gerados pelos agentes (imagens, documentos, relatório
 ## Exemplo: Buscar Artefatos
 
 ```bash
-curl -X POST https://api.chatvolt.ai/artifacts/search \
+curl -X GET "https://api.chatvolt.ai/artifacts/search?q=relatório" \
   -H "Authorization: Bearer $CHATVOLT_API_KEY" \
   -H "Content-Type: application/json" \
   -d '{
@@ -35,3 +35,9 @@ curl -X POST https://api.chatvolt.ai/artifacts/search \
     "limit": 10
   }'
 ```
+
+## Recursos relacionados
+
+<Card title="Importar e Consultar" icon="file-import" href="/pages/artifacts/import">
+  Importação do catálogo WhatsApp, mídia por nome e log de buscas
+</Card>

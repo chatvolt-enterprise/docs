@@ -1,0 +1,61 @@
+---
+title: 'Follow-up Agendado'
+description: 'Agende o envio de uma mensagem de template do WhatsApp para uma conversa em data e fuso específicos.'
+---
+
+Agenda um follow-up via template do WhatsApp para uma conversa existente.
+
+## Request
+
+```bash
+curl -X POST https://api.chatvolt.ai/conversations/{conversationId}/schedule-followup \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "tag": "followup-24h",
+    "templateName": "retorno_atendimento",
+    "templateLangCode": "pt_BR",
+    "dt_to_send": "2026-12-10 15:30:00",
+    "time_zone": "America/Sao_Paulo"
+  }'
+```
+
+### Parâmetros
+
+| Campo | Tipo | Obrigatório | Descrição |
+|-------|------|:-----------:|-----------|
+| `tag` | string | ✓ | Identificador do follow-up |
+| `templateName` | string | ✓ | Nome do template aprovado |
+| `templateLangCode` | string | ✓ | Idioma do template (ex.: `pt_BR`) |
+| `dt_to_send` | string | ✓ | Data/hora no formato `YYYY-MM-DD HH:mm:ss` |
+| `time_zone` | string | ✓ | Fuso IANA (ex.: `America/Sao_Paulo`) |
+| `header_link` | string (URL) |  | Sobrescreve o link do header do template |
+| `header_filename` | string |  | Nome do arquivo do header |
+| `buttons` | array |  | Sobrescreve os botões do template |
+
+### Botões (opcional)
+
+```json
+{
+  "buttons": [
+    { "type": "quick_reply", "index": 0, "value": "Quero remarcar" },
+    { "type": "url", "index": 1, "value": "https://exemplo.com/pedido" }
+  ]
+}
+```
+
+Tipos aceitos: `quick_reply`, `url`, `copy_code`, `flow`, `catalog`.
+
+## Resposta
+
+```json
+{ "success": "Record inserted successfully" }
+```
+
+Quando já existe um agendamento com a mesma `tag`, a resposta é `{ "success": "Record updated successfully" }`.
+
+## Dicas
+
+- O follow-up usa **template aprovado** — a primeira mensagem ao contato precisa ser template.
+- O envio é feito pelo canal da conversa; confirme que o provider do canal está ativo.
+- Use `tag` para identificar e cancelar agendamentos no seu sistema.

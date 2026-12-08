@@ -17,7 +17,7 @@ Authorization: Bearer SUA_CHAVE_API
 4. Copie a chave gerada e guarde em local seguro
 
 <Warning>
-  A chave de API é exibida apenas uma vez. Se perdê-la, será necessário revogar e criar uma nova.
+  Trate a chave como uma senha: ela dá acesso total à organização (equivale ao papel de OWNER). Se vazar, revogue e crie outra.
 </Warning>
 
 ## Boas Práticas
@@ -52,7 +52,10 @@ const data = await response.json();
 
 | Código | Significado |
 |--------|-------------|
-| `401` | Chave não enviada, inválida ou revogada |
-| `403` | Chave não tem permissão para este recurso |
+| `403` | Chave não enviada, inválida ou revogada |
+| `401` | Recurso solicitado não pertence à organização da chave |
+| `402` | Plano atual não permite o recurso ou o limite de uso foi atingido |
+
+A chave de API é de escopo de **organização**: ela acessa os recursos daquela organização, não de usuários específicos. Endpoints que dependem de um usuário logado (ex.: atribuir conversa a um atendente) não funcionam apenas com a chave.
 
 [Veja todos os códigos de erro](/pages/errors).

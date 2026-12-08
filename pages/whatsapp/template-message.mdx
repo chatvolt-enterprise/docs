@@ -26,12 +26,17 @@ curl -X POST https://api.chatvolt.ai/whatsapp/{phoneNumberId}/template-message \
 | Campo | Tipo | Obrigatório | Descrição |
 |-------|------|:-----------:|-----------|
 | `to` | string | ✓ | Telefone do destinatário (DDI+DDD) |
-| `text` | string | ✓ | Texto com variáveis posicionais (`{{1}}`) |
-| `agentId` | string | ✓ | ID do agente responsável |
+| `text` | string | ✓ | Texto do template (com variáveis posicionais `{{1}}`) |
 | `templateName` | string | ✓ | Nome do template aprovado |
 | `templateLangCode` | string | ✓ | Código do idioma (ex.: `pt_BR`) |
+| `agentId` | string |  | Agente responsável pela conversa |
+| `conversationId` | string |  | Reutilizar uma conversa existente |
+| `contactName` | string |  | Nome do contato |
+| `crmScenarioId` / `crmStepId` | string |  | Cenário/etapa do CRM |
 | `defaultStatus` | string |  | `RESOLVED`, `UNRESOLVED` ou `HUMAN_REQUESTED` |
-| `buttons` | array |  | Botões do template (URL etc.) |
+| `tags` | array |  | Tags da conversa |
+| `buttons` | array |  | Botões do template (`quick_reply`, `url`, `copy_code`, `flow`, `catalog`) |
+| `header_type` / `header_text` / `header_link` | string |  | Header do template (mídia ou texto) |
 
 ## Dicas
 
@@ -42,13 +47,13 @@ curl -X POST https://api.chatvolt.ai/whatsapp/{phoneNumberId}/template-message \
 
 ## Resposta
 
+Retorna a conversa criada/atualizada:
+
 ```json
 {
-  "data": {
-    "messageId": "wamid_abc123",
-    "status": "sent"
-  },
-  "success": true,
-  "error": null
+  "id": "conv_abc123",
+  "channel": "whatsapp",
+  "agentId": "agent_abc123",
+  "status": "UNRESOLVED"
 }
 ```

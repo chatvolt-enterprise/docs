@@ -108,7 +108,11 @@
                   "pages/agents/whitelist/list",
                   "pages/agents/whitelist/create",
                   "pages/agents/whitelist/delete",
-                  "pages/agents/templates"
+                  "pages/agents/templates",
+                  "pages/agents/tools",
+                  "pages/agents/clone",
+                  "pages/agents/capture",
+                  "pages/agents/quick-messages"
                 ]
               },
               {
@@ -135,7 +139,11 @@
                   "pages/conversations/export/one",
                   "pages/conversations/export/batch",
                   "pages/conversations/export/history",
-                  "pages/conversations/send-audio"
+                  "pages/conversations/send-audio",
+                  "pages/conversations/actions",
+                  "pages/conversations/follow-up",
+                  "pages/conversations/history",
+                  "pages/conversations/feedback"
                 ]
               },
               {
@@ -144,7 +152,11 @@
                   "pages/contacts/reference",
                   "pages/contacts/create",
                   "pages/contacts/get",
-                  "pages/contacts/variables"
+                  "pages/contacts/variables",
+                  "pages/contacts/batch",
+                  "pages/contacts/import-export",
+                  "pages/contacts/merge",
+                  "pages/contacts/ctwa-ads"
                 ]
               },
               {
@@ -156,7 +168,8 @@
                   "pages/datastores/list",
                   "pages/datastores/get",
                   "pages/datastores/update",
-                  "pages/datastores/delete"
+                  "pages/datastores/delete",
+                  "pages/datastores/files"
                 ]
               },
               {
@@ -165,7 +178,9 @@
                   "pages/dispatches/reference",
                   "pages/dispatches/create",
                   "pages/dispatches/list",
-                  "pages/dispatches/populate-queue"
+                  "pages/dispatches/populate-queue",
+                  "pages/dispatches/contacts",
+                  "pages/dispatches/control"
                 ]
               },
               {
@@ -186,7 +201,8 @@
                   "pages/artifacts/categories/create",
                   "pages/artifacts/categories/get",
                   "pages/artifacts/categories/update",
-                  "pages/artifacts/categories/delete"
+                  "pages/artifacts/categories/delete",
+                  "pages/artifacts/import"
                 ]
               },
               {
@@ -201,7 +217,8 @@
                   "pages/whatsapp/send-cta",
                   "pages/whatsapp/send-location",
                   "pages/whatsapp/send-contact",
-                  "pages/whatsapp/location-request"
+                  "pages/whatsapp/location-request",
+                  "pages/whatsapp/conversion-tracking"
                 ]
               },
               {
@@ -220,7 +237,8 @@
                   "pages/crm/conversation-logs/create",
                   "pages/crm/conversation-logs/get",
                   "pages/crm/conversation-logs/update",
-                  "pages/crm/conversation-logs/delete"
+                  "pages/crm/conversation-logs/delete",
+                  "pages/crm/cards"
                 ]
               },
               {
@@ -236,7 +254,24 @@
                   "pages/integrations/zapi",
                   "pages/integrations/zapper",
                   "pages/integrations/twilio",
-                  "pages/integrations/mercadolivre"
+                  "pages/integrations/mercadolivre",
+                  "pages/integrations/service-providers",
+                  "pages/integrations/youtube",
+                  "pages/integrations/elevenlabs"
+                ]
+              },
+              {
+                "group": "Formulários",
+                "pages": [
+                  "pages/forms/reference",
+                  "pages/forms/chat"
+                ]
+              },
+              {
+                "group": "Ferramentas",
+                "pages": [
+                  "pages/tools/reference",
+                  "pages/approvals/reference"
                 ]
               },
               {

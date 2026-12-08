@@ -1,0 +1,89 @@
+---
+title: 'YouTube'
+description: 'Monitore vídeos e comentários do YouTube e responda comentários com o agente.'
+---
+
+Integração do canal YouTube: lista vídeos, comenta e monitora comentários.
+
+## Endpoints
+
+| Método | Path | Descrição |
+|--------|------|-----------|
+| `GET` | `/integrations/youtube/videos?providerId=&pageToken=` | Listar vídeos do canal |
+| `GET` | `/integrations/youtube/comments?videoId=&page=&pageSize=&onlyUnreplied=` | Listar comentários |
+| `POST` | `/integrations/youtube/reply` | Responder um comentário |
+| `POST` | `/integrations/youtube/sync-video` | Sincronizar metadados de um vídeo |
+| `POST` | `/integrations/youtube/toggle-monitor` | Ligar/desligar monitoramento |
+| `GET` | `/youtube/transcript?videoId=&lang=` | Obter transcrição |
+
+## Listar vídeos
+
+```bash
+curl "https://api.chatvolt.ai/integrations/youtube/videos?providerId=sp_abc123" \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY"
+```
+
+Cada item inclui `isMonitored`, `commentCount`, `keyword` e `aiPrompts`.
+
+## Listar comentários
+
+```bash
+curl "https://api.chatvolt.ai/integrations/youtube/comments?videoId=abc123XYZ&page=1&pageSize=50&onlyUnreplied=true" \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY"
+```
+
+```json
+{
+  "items": [],
+  "page": 1,
+  "pageSize": 50,
+  "totalPages": 0,
+  "ownerChannelId": "UC...",
+  "ownerHandle": "@canal"
+}
+```
+
+## Responder comentário
+
+```bash
+curl -X POST https://api.chatvolt.ai/integrations/youtube/reply \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "commentId": "Ugx...", "text": "Obrigado pelo comentário!" }'
+```
+
+```json
+{ "success": true, "reply": { "id": "Ugx...", "snippet": { "textDisplay": "Obrigado pelo comentário!" } } }
+```
+
+## Monitorar vídeo
+
+```bash
+curl -X POST https://api.chatvolt.ai/integrations/youtube/toggle-monitor \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "providerId": "sp_abc123",
+    "videoId": "video_abc123",
+    "isMonitored": true,
+    "keyword": "preço",
+    "aiPrompts": ["Responda com o link da loja"]
+  }'
+```
+
+`videoId` é o ID do vídeo na base do Chatvolt; `videoData` pode ser enviado para criar o registro.
+
+## Transcrição
+
+```bash
+curl "https://api.chatvolt.ai/youtube/transcript?videoId=abc123XYZ&lang=pt" \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY"
+```
+
+Limite: 20 requisições por minuto por organização (`429` ao exceder).
+
+## Dicas
+
+- O provider do YouTube é criado pela conexão OAuth no dashboard.
+- `sync-video` recebe `providerId`, `videoId`, `externalVideoId`, `title`, `description`, `publishedAt` e `thumbnailUrl`.
+- Comentários monitorados geram respostas automáticas conforme `keyword`/`aiPrompts`.

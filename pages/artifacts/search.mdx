@@ -1,6 +1,6 @@
 ---
 title: 'Buscar Artefatos'
-description: 'Pesquise artefatos por texto livre e filtros de categoria, retornando itens relevantes por semelhança para uso rápido pelos agentes.'
+description: 'Pesquise artefatos por texto livre, categoria, faixa de preço e tipo de mídia para uso pelos agentes.'
 openapi: 'GET /artifacts/search'
 ---
 
@@ -13,19 +13,21 @@ curl -X GET 'https://api.chatvolt.ai/artifacts/search?q=relat%C3%B3rio%20mensal&
 
 ### Parâmetros de Query
 
-| Parâmetro | Tipo | Obrigatório | Descrição |
-|-----------|------|:-----------:|-----------|
-| `q` | string |  | Termo de busca por nome, descrição ou categoria |
-| `ids` | string |  | Lista de IDs específicos (ex.: `id1,id2`) |
-| `categoryIds` | string |  | Lista de IDs de categoria (inclui sub-categorias) |
-| `mediaTypes` | string |  | Filtrar por tipos de mídia (ex.: `IMAGE,VIDEO`) |
-| `limit` | number |  | Máx. de resultados (padrão: 20) |
-
-## Dicas
-
-- Busca semântica por `q` retorna os artefatos mais relevantes — não precisa do termo exato.
-- Use `ids` para buscar um conjunto específico de artefatos numa única chamada.
-- Se o agente não encontra um artefato, confira os `mediaTypes` (a busca ignora tipos fora do filtro).
+| Parâmetro | Tipo | Descrição |
+|-----------|------|-----------|
+| `q` | string | Termo de busca |
+| `artifactIds` | string/array | IDs específicos de artefatos |
+| `categoryIds` | string/array | IDs de categoria |
+| `includeSubcategories` | boolean | Incluir subcategorias (padrão `true`) |
+| `minPrice` / `maxPrice` | number | Faixa de preço |
+| `mediaTypes` | string/array | Tipos de mídia (ex.: `IMAGE,VIDEO`) |
+| `includeMedias` | boolean | Incluir mídias no resultado (padrão `false`) |
+| `maxMedias` | number | Máximo de mídias por artefato (0–50, padrão 10) |
+| `includeInactive` | boolean | Incluir artefatos inativos |
+| `limit` | number | Resultados por página (1–100, padrão 20) |
+| `page` | number | Página (padrão 1) |
+| `internalSearch` | boolean | Registra a busca e omite IDs internos |
+| `channel` / `agentId` | string | Origem da busca (métricas) |
 
 ## Resposta
 
@@ -34,13 +36,28 @@ curl -X GET 'https://api.chatvolt.ai/artifacts/search?q=relat%C3%B3rio%20mensal&
   "data": [
     {
       "id": "art_abc123",
-      "title": "Relatório Mensal",
-      "type": "pdf",
+      "name": "Relatório Mensal",
+      "price": 0,
       "category": "Relatórios",
-      "createdAt": "2026-07-23T10:00:00Z"
+      "media": []
     }
   ],
-  "success": true,
-  "error": null
+  "message": "No artifacts found.",
+  "meta": {
+    "total": 1,
+    "page": 1,
+    "limit": 20,
+    "totalPages": 1,
+    "maxMedias": 10,
+    "channel": "api"
+  }
 }
 ```
+
+`message` só aparece quando não há resultados.
+
+## Dicas
+
+- Use `includeMedias: true` para trazer imagens/vídeos junto dos artefatos.
+- `internalSearch: true` registra a busca em `POST /artifacts/searches/log` automaticamente.
+- Para buscar mídia pelo nome do artefato, use `GET /artifacts/media-by-name`.

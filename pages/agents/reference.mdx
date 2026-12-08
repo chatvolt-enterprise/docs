@@ -32,7 +32,7 @@ Agentes são a unidade principal do Chatvolt. Cada agente é um chatbot de IA pe
 | `PATCH` | `/agents/{id}` | Atualizar agente |
 | `DELETE` | `/agents/{id}` | Deletar agente |
 | `POST` | `/agents/{id}/query` | Enviar query (streaming ou JSON) |
-| `POST` | `/agents/{id}/webhook` | Configurar webhook |
+| `PATCH` | `/agents/{id}/webhook` | Ativar/desativar webhook |
 | `GET` | `/agents/models` | Listar modelos disponíveis |
 
 ## Autenticação
@@ -44,3 +44,12 @@ Authorization: Bearer SUA_CHAVE_API
 ```
 
 [Saiba como obter sua chave](/pages/authentication).
+
+## Recursos relacionados
+
+<CardGroup cols={2}>
+  <Card title="Tools" icon="wrench" href="/pages/agents/tools">Ferramentas executadas pelo agente</Card>
+  <Card title="Clonar" icon="copy" href="/pages/agents/clone">Duplicar um agente</Card>
+  <Card title="Captura de Lead" icon="user-plus" href="/pages/agents/capture">Capturar email/telefone</Card>
+  <Card title="Mensagens Rápidas" icon="bolt" href="/pages/agents/quick-messages">Respostas pré-escritas</Card>
+</CardGroup>

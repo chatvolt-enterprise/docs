@@ -3,6 +3,14 @@ title: 'Changelog'
 description: 'Histórico completo de mudanças, novos endpoints, correções de bugs e melhorias da API do Chatvolt, organizado por data de lançamento.'
 ---
 
+## 2026-12-08 — Cobertura de recursos públicos
+
+- Novas páginas: tools do agente, clone/captura/mensagens rápidas, ações de conversa, follow-up, histórico, feedback, contatos em lote/importação/mesclagem/CTWA, fontes de datastore, contatos e controle de disparos, importação de artefatos, conversões CTWA, cards do CRM, formulários, service providers, YouTube, ElevenLabs, tools/validador e aprovações.
+- Correção do formato de resposta nas páginas principais: a API devolve o recurso direto em JSON (sem envelope `data`/`success`/`error`).
+- Correção do formato de erro: texto simples nos erros de negócio e JSON `{ error, details }` nas falhas de validação.
+- Correção do streaming SSE de `POST /agents/{id}/query`: dados codificados com `encodeURIComponent`.
+- Remoção de limites globais de rate limit que não são aplicados pela API.
+
 ## 2026-07-23 — Versão Inicial da Documentação
 
 - Lançamento da documentação oficial da API do Chatvolt

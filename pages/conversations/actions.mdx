@@ -1,0 +1,117 @@
+---
+title: 'Ações em Conversas'
+description: 'Operações de inbox via API: marcar como lida/não lida, indicador de digitação, transferência de canal, ativação de IA, atualização de status em massa e redistribuição.'
+---
+
+Ações operacionais sobre conversas existentes. Todas exigem `Authorization: Bearer $CHATVOLT_API_KEY`.
+
+## Endpoints
+
+| Método | Path | Descrição |
+|--------|------|-----------|
+| `POST` | `/conversations/{conversationId}/mark-read` | Zerar contador de não lidas |
+| `POST` | `/conversations/{conversationId}/mark-unread` | Marcar conversa como não lida |
+| `POST` | `/conversations/{conversationId}/typing` | Enviar indicador de digitação |
+| `POST` | `/conversations/{conversationId}/transfer-channel` | Transferir a conversa de canal |
+| `POST` | `/conversations/{conversationId}/claim` | Concluir transferência pendente para o site |
+| `PATCH` | `/conversations/activate-ai` | Reativar a IA em todas as conversas da organização |
+| `POST` | `/conversations/update-status` | Atualizar status em massa |
+| `POST` | `/conversations/redistribute` | Redistribuir atendimentos entre membros |
+
+## Marcar como lida/não lida
+
+```bash
+curl -X POST https://api.chatvolt.ai/conversations/{conversationId}/mark-read \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY"
+```
+
+Resposta:
+
+```json
+{ "success": true, "message": "All messages marked as read." }
+```
+
+`mark-unread` retorna a mesma estrutura com a mensagem `Conversation marked as unread.`
+
+## Indicador de digitação
+
+```bash
+curl -X POST https://api.chatvolt.ai/conversations/{conversationId}/typing \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY"
+```
+
+Envia o indicador apenas para canais WhatsApp que suportam o recurso e quando há uma mensagem de entrada com `wamid`.
+
+| Resposta | Significado |
+|----------|-------------|
+| `{ "sent": true }` | Indicador enviado |
+| `{ "skipped": true, "reason": "no_inbound_wamid" }` | Não há mensagem de entrada para responder |
+| `422` com motivo | Canal/provider não suporta ou o recurso está desligado |
+
+## Transferir canal
+
+```bash
+curl -X POST https://api.chatvolt.ai/conversations/{conversationId}/transfer-channel \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "targetChannel": "website" }'
+```
+
+`targetChannel` é opcional e assume `website`. Retorna a conversa atualizada.
+
+## Concluir transferência (`claim`)
+
+Conclui a transferência de uma conversa do WhatsApp para o site. A transferência precisa ter sido iniciada pelo agente (tool `channel_transfer` ou configuração de transferência) e a conversa precisa ter `channelExternalId`.
+
+```bash
+curl -X POST https://api.chatvolt.ai/conversations/{conversationId}/claim \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY"
+```
+
+```json
+{ "success": true, "conversationId": "conv_abc123", "channel": "website" }
+```
+
+## Atualizar status em massa
+
+```bash
+curl -X POST "https://api.chatvolt.ai/conversations/update-status?status=UNRESOLVED&agentId=agent_abc123" \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{ "status": "RESOLVED" }'
+```
+
+O body aceita `status` (`RESOLVED`, `UNRESOLVED`, `HUMAN_REQUESTED`). Os filtros da query seguem os mesmos da listagem de conversas (agente, canal, status, prioridade, tags etc.). O limite de segurança é de 500 conversas por chamada.
+
+```json
+{ "count": 42, "totalRemaining": 0, "hasMore": false }
+```
+
+## Redistribuir conversas
+
+```bash
+curl -X POST https://api.chatvolt.ai/conversations/redistribute \
+  -H "Authorization: Bearer $CHATVOLT_API_KEY" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "logicType": "random_selected",
+    "membershipIds": ["mem_abc123", "mem_def456"],
+    "filters": { "status": "UNRESOLVED" }
+  }'
+```
+
+| Campo | Tipo | Descrição |
+|-------|------|-----------|
+| `logicType` | string | `random_selected`, `random_selected_online`, `fair_distribution_selected`, `fair_distribution_selected_online` ou `clear` |
+| `membershipIds` | array | Membros que receberão as conversas (exceto `clear`) |
+| `filters` | object | Filtros do inbox (status, agente, tags etc.) |
+| `distributionStatus` | string | Status contado como carga na distribuição igualitária |
+
+```json
+{ "message": "12 conversations redistributed successfully.", "count": 12 }
+```
+
+## Dicas
+
+- A chave de API não representa um usuário: ações que dependem de um atendente específico (ex.: atribuir “para mim”) não funcionam apenas com a chave.
+- `update-status` respeita o escopo de permissões da organização e aplica a mesma lógica de eventos (CRM/NPS) de uma atualização individual.
