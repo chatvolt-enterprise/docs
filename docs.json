@@ -261,13 +261,6 @@
                 ]
               },
               {
-                "group": "Formulários",
-                "pages": [
-                  "pages/forms/reference",
-                  "pages/forms/chat"
-                ]
-              },
-              {
                 "group": "Ferramentas",
                 "pages": [
                   "pages/tools/reference",

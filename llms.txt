@@ -26,8 +26,6 @@
 - CRM: https://docs.chatvolt.ai/pages/crm/reference
 - CRM Cards: https://docs.chatvolt.ai/pages/crm/cards
 - Tags: https://docs.chatvolt.ai/pages/tags/reference
-- Forms: https://docs.chatvolt.ai/pages/forms/reference
-- Forms Chat: https://docs.chatvolt.ai/pages/forms/chat
 - Integrations: https://docs.chatvolt.ai/pages/integrations/reference
 - Service Providers: https://docs.chatvolt.ai/pages/integrations/service-providers
 - YouTube: https://docs.chatvolt.ai/pages/integrations/youtube
